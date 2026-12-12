@@ -326,10 +326,16 @@
       margin-top:16px;
     }
 
-    #settingsDialog .dialog-shell{padding:12px}
-    #settingsDialog .dialog-head{margin-bottom:10px}
-    .settings-section{padding:10px;margin-top:8px;box-shadow:none}
-    .settings-section:first-of-type{margin-top:0}
+    #settingsDialog{
+      width:min(760px,100%);max-width:100%;
+      height:100dvh;max-height:100dvh;
+      margin:auto;border:0;background:var(--bg);
+    }
+    #settingsDialog .dialog-shell{padding:calc(10px + var(--safe-top)) 14px calc(14px + var(--safe-bottom))}
+    #settingsDialog .dialog-head{align-items:center;margin:0;padding:0 0 10px}
+    #settingsDialog .close-button{display:grid;place-items:center;padding:0}
+    #settingsDialog .close-button svg{width:21px;height:21px}
+    .settings-section{padding:10px 0;margin:0;border:0;border-top:1px solid var(--line);box-shadow:none;background:transparent}
     .settings-section h3{margin:0 0 6px;font-size:16px}
     .settings-section .tiny{margin-top:5px}
     .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -357,24 +363,24 @@
 
     .stat-box strong{display:block;font-size:22px;line-height:1.1}
     .stat-box span{color:var(--muted);font-size:12px;font-weight:750}
-    #maxRateBox{grid-column:1 / -1;display:flex;align-items:center;gap:10px}
+    #maxRateBox{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:10px}
     #maxRateBox strong{white-space:nowrap}
-    #maxRateBox .tiny{margin:2px 0 0}
-    .stats-period{margin-top:6px;color:var(--muted);font-size:12px;line-height:1.45}
 
     .annual-goal{
-      display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;
       margin-top:8px;padding:10px;border:1px solid var(--line);background:var(--panel-2);
     }
     .annual-goal h4{margin:0 0 4px;font-size:15px}
-    .annual-goal-fields{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-    .annual-goal-fields input{width:5.25rem;min-height:44px;padding:4px 6px}
-    .annual-goal-fields button{min-height:44px;padding:6px 8px;background:var(--panel)}
-    .annual-budget{flex:1 1 175px;max-width:260px;border-left:2px solid var(--line-dark);padding-left:10px}
-    .annual-budget output{display:block;font-size:22px;font-weight:850;line-height:1.15}
-    .annual-budget-label{font-size:12px;font-weight:750;color:var(--muted)}
+    .annual-goal h4,.range-endpoints{display:flex;justify-content:space-between;gap:8px}
+    .annual-goal input[type="range"]{display:block;margin:0;min-height:44px;padding:0;border:0;background:transparent;accent-color:var(--text);touch-action:pan-y}
+    .range-endpoints{color:var(--muted);font-size:12px}
+    .annual-budget{margin:6px 0 0;font-size:14px;font-weight:750}
+    .monthly-chart{display:block;width:100%;height:auto;overflow:visible}
+    .monthly-chart text{fill:var(--text);font-size:11px;text-anchor:middle}
+    .monthly-chart rect{fill:var(--line-dark)}
+    .monthly-chart path,.monthly-chart polyline{fill:none;stroke:var(--text);stroke-width:1.5}
+    .monthly-chart path{stroke:var(--line-dark);stroke-width:1}
 
-    .danger-zone{border-color:#d5a0a0;background:#fffafa}
+    .danger-zone{border:1px solid #d5a0a0;background:#fffafa;padding:10px}
     .version{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
 
     .toast{
@@ -401,7 +407,6 @@
 
     @media(min-width:560px){
       .action-grid{grid-template-columns:1fr 1fr}
-      .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
     }
   </style>
 </head>
@@ -445,7 +450,6 @@
       <div class="section-head">
         <div>
           <h2>Letzte 21 Tage</h2>
-          <p>Tippe auf einen Tag, um ihn zu bearbeiten.</p>
         </div>
       </div>
       <div class="legend">
@@ -456,7 +460,12 @@
       <div class="calendar-grid" id="calendarGrid"></div>
     </section>
 
-    <div class="version">Alkohol-Tracker v2.1</div>
+    <section class="calendar-card" aria-labelledby="monthlyTitle">
+      <div class="section-head"><h2 id="monthlyTitle">Alkoholfreie Tage <span id="monthlyYear"></span></h2></div>
+      <svg class="monthly-chart" id="monthlyChart" viewBox="0 0 360 112" role="img"></svg>
+    </section>
+
+    <div class="version">Alkohol-Tracker v2.2</div>
   </main>
 </div>
 
@@ -487,14 +496,15 @@
   </div>
 </dialog>
 
-<dialog id="settingsDialog">
+<dialog id="settingsDialog" aria-labelledby="settingsTitle">
   <div class="dialog-shell">
     <div class="dialog-head">
-      <div>
-        <h2>Einstellungen</h2>
-        <p>Statistiken, Backup und Datenverwaltung</p>
-      </div>
-      <button class="close-button" type="button" data-close="settingsDialog" aria-label="Schließen">×</button>
+      <h2 id="settingsTitle">Einstellungen</h2>
+      <button class="close-button" type="button" data-close="settingsDialog" aria-label="Zurück">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 3 2 8l5 5M2 8h13a6 6 0 0 1 0 12h-6"/>
+        </svg>
+      </button>
     </div>
 
     <section class="settings-section">
@@ -505,45 +515,29 @@
       </div>
       <div class="stats-grid">
         <div class="stat-box"><strong id="statRecorded">0</strong><span>Erfasste Tage</span></div>
-        <div class="stat-box"><strong id="statFree">0</strong><span>Alkoholfrei</span></div>
-        <div class="stat-box"><strong id="statAlcohol">0</strong><span>Alkohol</span></div>
-        <div class="stat-box"><strong id="statRate">0 %</strong><span>Quote alkoholfrei</span></div>
+        <div class="stat-box"><strong id="statAlcohol">0</strong><span>mit Alkohol</span></div>
+        <div class="stat-box"><strong id="statFree">0</strong><span>Ohne Alkohol</span></div>
+        <div class="stat-box"><strong id="statRate">0 %</strong><span>in Prozent</span></div>
         <div class="stat-box" id="maxRateBox" hidden>
+          <span>Maximalquote zum Jahresende</span>
           <strong id="statMaxRate">100 %</strong>
-          <div>
-            <span>Maximalquote zum Jahresende</span>
-            <p class="tiny">Wenn alle anderen Tage alkoholfrei bleiben.</p>
-          </div>
         </div>
       </div>
-      <div class="stats-period" id="statsPeriodText">Offene Tage fließen nicht in die Quote ein.</div>
       <div class="annual-goal" id="annualGoal" hidden>
-        <form id="annualGoalForm" aria-labelledby="annualGoalTitle">
-          <h4 id="annualGoalTitle">Jahresziel</h4>
-          <label for="annualGoalInput">Alkoholfreie Tage in Prozent</label>
-          <div class="annual-goal-fields">
-            <input id="annualGoalInput" type="number" min="0" max="100" step="1" inputmode="numeric" aria-describedby="annualGoalHint">
-            <span aria-hidden="true">%</span>
-            <button class="secondary" type="submit">Speichern</button>
-          </div>
-          <p class="tiny" id="annualGoalHint">Optional. Leer speichern, um das Ziel zu entfernen.</p>
-        </form>
-        <div class="annual-budget">
-          <span class="annual-budget-label" id="annualBudgetLabel">Restbudget für Trinktage</span>
-          <output id="annualBudget" aria-labelledby="annualBudgetLabel" aria-describedby="annualBudgetHint">–</output>
-          <p class="tiny" id="annualBudgetHint">Sobald ein Ziel gespeichert ist, erscheint hier das Budget.</p>
-        </div>
+        <h4><span id="annualGoalTitle">Jahresziel</span><output id="annualGoalValue" for="annualGoalInput" aria-live="off">–</output></h4>
+        <input id="annualGoalInput" type="range" min="0" max="100" step="1" value="0" aria-label="Jahresziel: alkoholfreie Tage in Prozent">
+        <div class="range-endpoints" aria-hidden="true"><span>0 %</span><span>100 %</span></div>
+        <p class="annual-budget">Restbudget: <output id="annualBudget" for="annualGoalInput" aria-live="off">–</output></p>
       </div>
     </section>
 
     <section class="settings-section">
-      <h3>Backup und Daten</h3>
+      <h3>Backup</h3>
       <div class="settings-grid">
         <button class="secondary" id="exportCsvButton" type="button">CSV exportieren</button>
         <label class="file-label" for="importFile">CSV importieren</label>
       </div>
       <input class="visually-hidden" id="importFile" type="file" accept=".csv,text/csv,text/plain">
-      <p class="tiny">Der Import unterstützt weiterhin das bisherige Format: <strong>Datum;Alkohol;Anlass</strong>. Vorhandene Einträge werden anhand des Datums ergänzt oder aktualisiert.</p>
     </section>
 
     <section class="settings-section">
@@ -551,10 +545,12 @@
       <label class="milestone-toggle"><input type="checkbox" id="milestoneEnabled" checked> Hinweise bei erreichten Serien anzeigen</label>
       <p class="tiny">5, 10, 21, 30, 50 und 100 Tage. Allgemeine Hinweise, keine individuelle Gesundheitsprognose.</p>
     </section>
-    <section class="settings-section danger-zone">
-      <h3>Daten löschen</h3>
-      <button class="danger-button" id="resetButton" type="button">Alle lokalen Daten löschen</button>
-      <p class="tiny">Diese Aktion kann nicht rückgängig gemacht werden. Vorher am besten eine CSV-Datei exportieren.</p>
+    <section class="settings-section">
+      <div class="danger-zone">
+        <h3>Daten löschen</h3>
+        <button class="danger-button" id="resetButton" type="button">Alle lokalen Daten löschen</button>
+        <p class="tiny">Diese Aktion kann nicht rückgängig gemacht werden. Vorher am besten eine CSV-Datei exportieren.</p>
+      </div>
     </section>
   </div>
 </dialog>
@@ -599,6 +595,8 @@
     entries: loadEntries(),
     selectedDate: today()
   };
+  let renderedDate = today();
+  let dayTimer;
 
   function normalizeEntry(entry){
     if (!entry || typeof entry !== 'object') return null;
@@ -780,6 +778,28 @@
     }
   }
 
+  function renderMonthlyChart(year){
+    const months = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+    const counts = Array(12).fill(0);
+    for (const [date, entry] of Object.entries(state.entries)){
+      const month = Number(date.slice(5,7));
+      if (date.startsWith(year+'-') && entry.a === 0 && month >= 1 && month <= 12){
+        counts[month-1]++;
+      }
+    }
+
+    const baseline = 90;
+    const points = counts.map((count,i)=>({x:15+i*30,y:baseline-count*2.35}));
+    const chart = $('monthlyChart');
+    $('monthlyYear').textContent = year;
+    chart.setAttribute('aria-label',months.map((month,i)=>month+' '+counts[i]).join(', ')+'.');
+    chart.innerHTML = '<path d="M0 90H360"/>' +
+      points.map(({x,y})=>'<rect x="'+(x-8)+'" y="'+y+'" width="16" height="'+(baseline-y)+'"/>').join('') +
+      '<polyline points="'+points.map(({x,y})=>x+','+y).join(' ')+'"/>' +
+      points.map(({x,y},i)=>'<text x="'+x+'" y="'+(y-5)+'">'+counts[i]+'</text>'+
+        '<text x="'+x+'" y="106">'+months[i][0]+'</text>').join('');
+  }
+
   function loadAnnualGoals(){
     try{
       const goals = JSON.parse(localStorage.getItem(ANNUAL_GOALS_KEY));
@@ -794,13 +814,16 @@
   function getAvailableYears(){
     const years = new Set(Object.keys(state.entries).map(date=>date.slice(0,4)));
     Object.keys(loadAnnualGoals()).forEach(year=>years.add(year));
-    years.add(today().slice(0,4));
+    const currentYear = today().slice(0,4);
+    years.add(currentYear);
+    years.add(String(Number(currentYear)-1));
     return [...years].sort((a,b)=>Number(b)-Number(a));
   }
 
-  function renderStatsOptions(){
+  function renderStatsOptions(preferredPeriod){
     const select = $('statsPeriodSelect');
-    const previous = select.value || 'all';
+    const currentYear = today().slice(0,4);
+    const previous = preferredPeriod || select.value || currentYear;
     select.innerHTML = '<option value="all">Gesamt</option>';
     getAvailableYears().forEach(year=>{
       const option = document.createElement('option');
@@ -808,7 +831,6 @@
       option.textContent = year;
       select.appendChild(option);
     });
-    const currentYear = today().slice(0,4);
     select.value = [...select.options].some(option=>option.value===previous)
       ? previous
       : currentYear;
@@ -818,8 +840,7 @@
   function renderStatistics(){
     const selected = $('statsPeriodSelect').value || 'all';
     const dates = Object.keys(state.entries)
-      .filter(date=>selected==='all' || date.startsWith(selected+'-'))
-      .sort();
+      .filter(date=>selected==='all' || date.startsWith(selected+'-'));
 
     const recorded = dates.length;
     const alcohol = dates.filter(date=>state.entries[date].a===1).length;
@@ -838,42 +859,45 @@
       const daysInYear = new Date(year,1,29).getMonth() === 1 ? 366 : 365;
       const maximum = Math.round((daysInYear-alcohol)/daysInYear*100);
       $('statMaxRate').textContent = `${maximum} %`;
-      renderAnnualGoal(selected,daysInYear,alcohol);
-    }
-
-    if (!dates.length){
-      $('statsPeriodText').textContent = `Für ${selected==='all'?'den Gesamtzeitraum':selected} liegen noch keine Einträge vor. Offene Tage fließen nicht in die Quote ein.`;
-    }else{
-      $('statsPeriodText').textContent =
-        `Zeitraum: ${formatShortDate(dates[0])} bis ${formatShortDate(dates[dates.length-1])}. Offene Tage fließen nicht in die Quote ein.`;
+      const goal = loadAnnualGoals()[selected];
+      $('annualGoalTitle').textContent = `Jahresziel ${selected}`;
+      $('annualGoalInput').value = goal ?? 0;
+      renderAnnualBudget(goal,daysInYear,alcohol);
     }
   }
 
-  function renderAnnualGoal(year,daysInYear,alcohol){
-    const goal = loadAnnualGoals()[year];
-    $('annualGoalTitle').textContent = `Jahresziel ${year}`;
-    $('annualGoalInput').value = goal ?? '';
+  function renderAnnualBudget(goal,daysInYear,alcohol){
+    $('annualGoalValue').textContent = goal === undefined ? '–' : `${goal} %`;
     const budget = $('annualBudget');
-    const hint = $('annualBudgetHint');
     if (goal === undefined){
       budget.textContent = '–';
-      hint.textContent = 'Sobald ein Ziel gespeichert ist, erscheint hier das Budget.';
       return;
     }
 
     const allowed = Math.floor(daysInYear*(100-goal)/100);
     const remaining = allowed-alcohol;
-    budget.textContent = remaining === 1 ? '1 Tag' : `${Math.max(0,remaining)} Tage`;
-    hint.textContent = remaining < 0
-      ? `${alcohol} von ${allowed} Trinktagen genutzt. Das Budget ist überschritten.`
-      : `${alcohol} von ${allowed} Trinktagen genutzt.`;
+    budget.textContent = (remaining === 1 ? '1 Tag' : `${Math.max(0,remaining)} Tage`) +
+      (remaining < 0 ? ' (überschritten)' : '');
   }
 
   function render(){
+    const date = today();
+    const year = date.slice(0,4);
+    const yearChanged = renderedDate.slice(0,4) !== year;
+    renderedDate = date;
     renderHeaderAndToday();
     renderSeries();
     renderCalendar();
-    renderStatsOptions();
+    renderMonthlyChart(year);
+    renderStatsOptions(yearChanged ? year : undefined);
+  }
+
+  function refreshCalendarDate(){
+    clearTimeout(dayTimer);
+    if (renderedDate !== today()) render();
+    const midnight = new Date();
+    midnight.setHours(24,0,0,0);
+    dayTimer = setTimeout(refreshCalendarDate,Math.max(0,midnight.getTime()-Date.now())+100);
   }
 
   function openEditDialog(date){
@@ -1015,10 +1039,8 @@
   });
 
   $('settingsButton').addEventListener('click',()=>{
-    $('statsPeriodSelect').value = today().slice(0,4);
-    renderStatsOptions();
-    $('statsPeriodSelect').value = today().slice(0,4);
-    renderStatistics();
+    refreshCalendarDate();
+    renderStatsOptions(today().slice(0,4));
     $('settingsDialog').showModal();
   });
 
@@ -1047,24 +1069,23 @@
   });
 
   $('statsPeriodSelect').addEventListener('change',renderStatistics);
-  $('annualGoalForm').addEventListener('submit',event=>{
-    event.preventDefault();
+  function saveAnnualGoal(){
+    if (renderedDate !== today()){
+      refreshCalendarDate();
+      return;
+    }
     const year = $('statsPeriodSelect').value;
     if (!/^\d{4}$/.test(year)) return;
-
-    const input = $('annualGoalInput');
-    if (input.validity.badInput || !input.checkValidity()) return;
     const goals = loadAnnualGoals();
-    const removeGoal = input.value === '';
-    if (removeGoal){
-      delete goals[year];
-    }else{
-      goals[year] = input.valueAsNumber;
-    }
+    const goal = $('annualGoalInput').valueAsNumber;
+    if (goals[year] === goal) return;
+    goals[year] = goal;
     localStorage.setItem(ANNUAL_GOALS_KEY,JSON.stringify(goals));
-    renderStatsOptions();
-    toast(removeGoal ? 'Jahresziel entfernt' : 'Jahresziel gespeichert');
-  });
+    const daysInYear = new Date(Number(year),1,29).getMonth() === 1 ? 366 : 365;
+    renderAnnualBudget(goal,daysInYear,Number($('statAlcohol').textContent));
+  }
+  $('annualGoalInput').addEventListener('input',saveAnnualGoal);
+  $('annualGoalInput').addEventListener('click',saveAnnualGoal);
   $('milestoneEnabled').checked = localStorage.getItem(MILESTONE_SETTING_KEY) !== 'false';
   $('milestoneEnabled').addEventListener('change',()=>localStorage.setItem(MILESTONE_SETTING_KEY,String($('milestoneEnabled').checked)));
   $('milestoneOk').addEventListener('click',()=>closeDialog('milestoneDialog'));
@@ -1091,6 +1112,7 @@
 
   document.querySelectorAll('dialog').forEach(dialog=>{
     dialog.addEventListener('click',event=>{
+      if (event.target !== dialog) return;
       const rect=dialog.getBoundingClientRect();
       const inside=event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom;
       if (!inside) dialog.close();
@@ -1098,6 +1120,11 @@
   });
 
   render();
+  refreshCalendarDate();
+  window.addEventListener('pageshow',refreshCalendarDate);
+  document.addEventListener('visibilitychange',()=>{
+    if (!document.hidden) refreshCalendarDate();
+  });
 })();
 </script>
 </body>
