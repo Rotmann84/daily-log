@@ -1,0 +1,21 @@
+# Versionshistorie
+
+## v2.2
+- Das Dashboard zeigt die dokumentierten alkoholfreien Tage der zwölf Monate des aktuellen Jahres als Balken mit Verbindungslinie.
+- Einstellungen in Dashboard-Breite mit Zurück-Pfeil, neu angeordneten Statistikfeldern und dezenten Trennlinien.
+- Das Jahresziel wird per Schieberegler eingestellt, automatisch pro Jahr gespeichert und mit dem Restbudget angezeigt.
+- Beim Jahreswechsel wechselt die Statistik auf das neue Kalenderjahr. Frühere Jahre bleiben im Dropdown verfügbar.
+
+## v2.1 – 23.10.2026 (laut bisherigem Chat)
+- Meilenstein-Hinweise bei 5, 10, 21, 30, 50 und 100 aufeinanderfolgenden alkoholfreien Tagen; abschaltbar.
+- Maximalquote zum Jahresende, einschließlich Schaltjahren, in der Jahresstatistik.
+- Nutzer hat die Version zunächst zur Alltagsnutzung akzeptiert.
+- Referenzdatei liegt vor; produktiver GitHub-Stand und vollständige Browsertests nicht verifiziert.
+
+## v2.0 – Datum nicht sicher belegt
+- Redesign analog Fitness-Tracker 4.5: Datum im Header, kein doppeltes Datum, 21-Tage-Kalender, aktuelle/längste Serie, keine negative Serie.
+- Statistik, CSV-Import/-Export und Datenverwaltung in Einstellungen; aktuelles Jahr als Standard.
+- Footer Alkohol-Tracker v2.0. Nutzer ausdrücklich zufrieden mit reduziertem Design.
+
+## v1.x – ursprüngliche App
+- Vorläufer mit anderer Historienansicht und Statistikdarstellung. Originalcode und vollständige Versionshistorie liegen hier nicht verifiziert vor.
