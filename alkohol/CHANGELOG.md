@@ -1,5 +1,8 @@
 # Versionshistorie
 
+## v2.2.2
+- Startseite und Einstellungen verwenden dieselbe Kopfzeile für die Position von Titel und Symbol.
+
 ## v2.2.1
 - Kompakterer Header, Tagesstatus und Serienbereich sowie geringere Abstände rund um Kalender und Monatsdiagramm auf Smartphones. Auf iPhone-15-Pro-Max-Breite stehen die Erfassungsbuttons nebeneinander.
 
