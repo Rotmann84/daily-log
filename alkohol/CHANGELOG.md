@@ -1,5 +1,8 @@
 # Versionshistorie
 
+## v2.2.1
+- Kompakterer Header, Tagesstatus und Serienbereich sowie geringere Abstände rund um Kalender und Monatsdiagramm auf Smartphones. Auf iPhone-15-Pro-Max-Breite stehen die Erfassungsbuttons nebeneinander.
+
 ## v2.2
 - Das Dashboard zeigt die dokumentierten alkoholfreien Tage der zwölf Monate des aktuellen Jahres als Balken mit Verbindungslinie.
 - Einstellungen in Dashboard-Breite mit Zurück-Pfeil, neu angeordneten Statistikfeldern und dezenten Trennlinien.
