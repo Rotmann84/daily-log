@@ -47,7 +47,7 @@
       padding-bottom:calc(30px + var(--safe-bottom));
     }
 
-    header{
+    .page-header{
       position:sticky;
       top:0;
       z-index:20;
@@ -69,7 +69,9 @@
       user-select:none;
     }
 
-    .header-date{
+    .header-title{
+      grid-column:2;
+      margin:0;
       text-align:center;
       font-size:15px;
       font-weight:800;
@@ -77,6 +79,7 @@
     }
 
     .icon-button{
+      grid-column:3;
       width:44px;
       height:44px;
       border:1px solid var(--line-dark);
@@ -331,10 +334,8 @@
       height:100dvh;max-height:100dvh;
       margin:auto;border:0;background:var(--bg);
     }
-    #settingsDialog .dialog-shell{padding:calc(10px + var(--safe-top)) 14px calc(14px + var(--safe-bottom))}
-    #settingsDialog .dialog-head{align-items:center;margin:0;padding:0 0 10px}
-    #settingsDialog .close-button{display:grid;place-items:center;padding:0}
-    #settingsDialog .close-button svg{width:21px;height:21px}
+    #settingsDialog .dialog-shell{padding:0 14px calc(14px + var(--safe-bottom))}
+    #settingsDialog .settings-section:first-child{border-top:0}
     .settings-section{padding:10px 0;margin:0;border:0;border-top:1px solid var(--line);box-shadow:none;background:transparent}
     .settings-section h3{margin:0 0 6px;font-size:16px}
     .settings-section .tiny{margin-top:5px}
@@ -411,7 +412,7 @@
 
     @media(max-width:559px){
       .app{min-height:100dvh;padding-bottom:var(--safe-bottom)}
-      .app header{min-height:0;padding:max(8px, env(safe-area-inset-top)) 14px 6px}
+      .page-header{min-height:0;padding:max(8px, env(safe-area-inset-top)) 14px 6px}
       main{padding-top:12px}
       .today-card{padding:10px 14px}
       .today-status{min-height:0;margin:2px 0 8px}
@@ -433,9 +434,9 @@
 </head>
 <body>
 <div class="app">
-  <header>
+  <header class="page-header">
     <div class="header-mark" aria-hidden="true">🍷</div>
-    <div class="header-date" id="headerDate">—</div>
+    <div class="header-title" id="headerDate">—</div>
     <button class="icon-button" id="settingsButton" type="button" title="Einstellungen" aria-label="Einstellungen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
         <circle cx="12" cy="12" r="3"></circle>
@@ -486,7 +487,7 @@
       <svg class="monthly-chart" id="monthlyChart" viewBox="0 0 360 112" role="img"></svg>
     </section>
 
-    <div class="version">Alkohol-Tracker v2.2.1</div>
+    <div class="version">Alkohol-Tracker v2.2.2</div>
   </main>
 </div>
 
@@ -518,16 +519,15 @@
 </dialog>
 
 <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+  <header class="page-header">
+    <h2 class="header-title" id="settingsTitle">Einstellungen</h2>
+    <button class="icon-button" type="button" data-close="settingsDialog" aria-label="Zurück">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 3 2 8l5 5M2 8h13a6 6 0 0 1 0 12h-6"/>
+      </svg>
+    </button>
+  </header>
   <div class="dialog-shell">
-    <div class="dialog-head">
-      <h2 id="settingsTitle">Einstellungen</h2>
-      <button class="close-button" type="button" data-close="settingsDialog" aria-label="Zurück">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M7 3 2 8l5 5M2 8h13a6 6 0 0 1 0 12h-6"/>
-        </svg>
-      </button>
-    </div>
-
     <section class="settings-section">
       <h3>Statistiken</h3>
       <div class="stats-period-control">
