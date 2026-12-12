@@ -408,6 +408,27 @@
     @media(min-width:560px){
       .action-grid{grid-template-columns:1fr 1fr}
     }
+
+    @media(max-width:559px){
+      .app{min-height:100dvh;padding-bottom:var(--safe-bottom)}
+      .app header{min-height:0;padding:max(8px, env(safe-area-inset-top)) 14px 6px}
+      main{padding-top:12px}
+      .today-card{padding:10px 14px}
+      .today-status{min-height:0;margin:2px 0 8px}
+      .series-card{margin-top:10px}
+      .series-value{padding:9px 12px}
+      .series-value strong{font-size:28px;margin-bottom:3px}
+      .series-detail{margin-top:3px}
+      .calendar-card{margin-top:10px;padding:12px 16px}
+      .section-head{margin-bottom:8px}
+      .legend{margin-bottom:9px}
+      .day-cell{aspect-ratio:auto;min-height:46px;padding:2px}
+      .version{margin-top:12px}
+    }
+
+    @media(min-width:390px) and (max-width:559px){
+      .action-grid{grid-template-columns:1fr 1fr}
+    }
   </style>
 </head>
 <body>
@@ -465,7 +486,7 @@
       <svg class="monthly-chart" id="monthlyChart" viewBox="0 0 360 112" role="img"></svg>
     </section>
 
-    <div class="version">Alkohol-Tracker v2.2</div>
+    <div class="version">Alkohol-Tracker v2.2.1</div>
   </main>
 </div>
 
