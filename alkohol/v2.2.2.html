@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#dcefff">
+  <meta name="color-scheme" content="light">
+  <title>Alkohol-Tracker</title>
+  <style>
+    :root{
+      --bg:#eef7ff;
+      --panel:#ffffff;
+      --panel-2:#e2f1ff;
+      --line:#8eb9d8;
+      --line-dark:#5688aa;
+      --text:#173247;
+      --muted:#647f91;
+      --accent:#1673b1;
+      --accent-2:#0d5c91;
+      --success:#1d8a58;
+      --danger:#b34040;
+      --open:#ffffff;
+      --shadow:0 8px 24px rgba(36,89,125,.10);
+      --safe-top:max(14px, env(safe-area-inset-top));
+      --safe-bottom:max(18px, env(safe-area-inset-bottom));
+    }
+
+    *{box-sizing:border-box}
+    html{min-height:100%;background:var(--bg)}
+    body{
+      margin:0;
+      min-height:100%;
+      background:linear-gradient(180deg,#dcefff 0,#eef7ff 180px,#f8fbfe 100%);
+      color:var(--text);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    button,input,select,textarea{font:inherit}
+    button{touch-action:manipulation}
+    [hidden]{display:none!important}
+
+    .app{
+      width:min(760px,100%);
+      min-height:100vh;
+      margin:0 auto;
+      padding-bottom:calc(30px + var(--safe-bottom));
+    }
+
+    .page-header{
+      position:sticky;
+      top:0;
+      z-index:20;
+      display:grid;
+      grid-template-columns:52px 1fr 52px;
+      align-items:center;
+      min-height:68px;
+      padding:var(--safe-top) 14px 10px;
+      background:rgba(238,247,255,.94);
+      border-bottom:1px solid rgba(86,136,170,.35);
+      backdrop-filter:blur(14px);
+    }
+
+    .header-mark{
+      display:grid;
+      place-items:center;
+      font-size:25px;
+      line-height:1;
+      user-select:none;
+    }
+
+    .header-title{
+      grid-column:2;
+      margin:0;
+      text-align:center;
+      font-size:15px;
+      font-weight:800;
+      letter-spacing:.02em;
+    }
+
+    .icon-button{
+      grid-column:3;
+      width:44px;
+      height:44px;
+      border:1px solid var(--line-dark);
+      border-radius:0;
+      background:var(--panel);
+      color:var(--text);
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      padding:0;
+    }
+
+    .icon-button svg{width:22px;height:22px}
+    .icon-button:active{transform:translateY(1px)}
+
+    main{padding:18px 14px 0}
+
+    .today-card,.calendar-card,.series-card,.settings-section{
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:0;
+      box-shadow:var(--shadow);
+    }
+
+    .today-card{padding:18px}
+    .eyebrow{
+      color:var(--muted);
+      text-transform:uppercase;
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.12em;
+    }
+
+    h1,h2,h3,p{margin-top:0}
+    .today-card h1{
+      margin:5px 0 8px;
+      font-size:clamp(27px,7vw,38px);
+      line-height:1.05;
+      letter-spacing:-.03em;
+    }
+
+    .today-status{
+      margin:0 0 16px;
+      color:var(--muted);
+      min-height:24px;
+    }
+
+    .today-status strong{color:var(--text)}
+
+    .action-grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+    }
+
+    .primary,.secondary,.ghost,.danger-button,.small-button,.file-label{
+      border-radius:0;
+      min-height:48px;
+      padding:11px 14px;
+      font-weight:850;
+      cursor:pointer;
+    }
+
+    .primary{
+      border:1px solid #176b45;
+      background:var(--success);
+      color:#fff;
+    }
+
+    .danger-button{
+      border:1px solid #973535;
+      background:var(--danger);
+      color:#fff;
+    }
+
+    .secondary,.file-label{
+      border:1px solid var(--line-dark);
+      background:var(--panel-2);
+      color:var(--text);
+      text-align:center;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .ghost{
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--text);
+    }
+
+    .small-button{
+      min-height:38px;
+      padding:7px 10px;
+      border:1px solid var(--line-dark);
+      background:#fff;
+      color:var(--text);
+      font-size:14px;
+    }
+
+    .series-card{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+    }
+
+    .series-value{
+      padding:17px 12px;
+      text-align:center;
+      min-width:0;
+    }
+
+    .series-value + .series-value{border-left:1px solid var(--line)}
+    .series-value strong{
+      display:block;
+      font-size:30px;
+      line-height:1;
+      margin-bottom:5px;
+    }
+
+    .series-value span{
+      color:var(--muted);
+      font-size:13px;
+      font-weight:700;
+    }
+
+    .series-detail{
+      display:block;
+      margin-top:5px;
+      color:var(--muted);
+      font-size:11px;
+      font-weight:650;
+      line-height:1.3;
+    }
+
+    .calendar-card{margin-top:14px;padding:16px}
+    .section-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom:12px;
+    }
+
+    .section-head h2{margin:0;font-size:19px}
+    .section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+    .legend{
+      display:flex;
+      flex-wrap:wrap;
+      gap:7px 12px;
+      margin:0 0 13px;
+      color:var(--muted);
+      font-size:12px;
+      font-weight:700;
+    }
+
+    .legend span{display:inline-flex;align-items:center;gap:5px}
+    .dot{width:9px;height:9px;border:1px solid rgba(0,0,0,.15)}
+    .dot.free{background:#5bc38b}
+    .dot.alcohol{background:#d96a6a}
+    .dot.open{background:#fff}
+
+    .calendar-grid{
+      display:grid;
+      grid-template-columns:repeat(7,1fr);
+      gap:6px;
+    }
+
+    .day-cell{
+      position:relative;
+      aspect-ratio:1/1;
+      min-width:0;
+      border:1px solid var(--line);
+      border-radius:0;
+      background:#fff;
+      color:var(--text);
+      cursor:pointer;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      padding:4px 2px;
+    }
+
+    .day-cell.free{background:#dff4e9;border-color:#62b88a}
+    .day-cell.alcohol{background:#fae3e3;border-color:#cb7575}
+    .day-cell.today{outline:2px solid var(--accent);outline-offset:1px}
+    .day-cell.future{opacity:.35;cursor:default}
+    .day-weekday{
+      font-size:10px;
+      font-weight:800;
+      color:var(--muted);
+      text-transform:uppercase;
+    }
+    .day-number{font-size:19px;font-weight:900;line-height:1.1}
+    .day-symbol{font-size:12px;font-weight:900;line-height:1}
+
+    dialog{
+      width:min(690px,calc(100% - 20px));
+      max-height:calc(100dvh - 20px);
+      border:1px solid var(--line-dark);
+      border-radius:0;
+      padding:0;
+      color:var(--text);
+      background:var(--panel);
+      box-shadow:0 24px 70px rgba(23,50,71,.28);
+    }
+
+    dialog::backdrop{background:rgba(23,50,71,.42);backdrop-filter:blur(3px)}
+    .dialog-shell{padding:18px}
+    .dialog-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:18px;
+    }
+
+    .dialog-head h2{margin:0;font-size:22px}
+    .dialog-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
+    .close-button{
+      width:40px;height:40px;min-width:40px;
+      border:1px solid var(--line-dark);
+      border-radius:0;
+      background:#fff;color:var(--text);
+      cursor:pointer;font-size:21px;
+    }
+
+    .choice-grid{display:grid;gap:10px}
+    .reason-wrap{margin-top:14px}
+    label{font-size:13px;font-weight:800;color:var(--muted)}
+    textarea,input,select{
+      width:100%;
+      border:1px solid var(--line-dark);
+      border-radius:0;
+      background:#fff;
+      color:var(--text);
+      padding:12px;
+    }
+    textarea{min-height:92px;resize:vertical;margin-top:6px}
+
+    .dialog-actions{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:16px;
+    }
+
+    #settingsDialog{
+      width:min(760px,100%);max-width:100%;
+      height:100dvh;max-height:100dvh;
+      margin:auto;border:0;background:var(--bg);
+    }
+    #settingsDialog .dialog-shell{padding:0 14px calc(14px + var(--safe-bottom))}
+    #settingsDialog .settings-section:first-child{border-top:0}
+    .settings-section{padding:10px 0;margin:0;border:0;border-top:1px solid var(--line);box-shadow:none;background:transparent}
+    .settings-section h3{margin:0 0 6px;font-size:16px}
+    .settings-section .tiny{margin-top:5px}
+    .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    .settings-grid button,.settings-grid .file-label,.danger-zone button{
+      min-height:44px;padding:6px 8px;font-size:14px;
+    }
+    .stats-period-control{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+    .stats-period-control select{width:auto;min-height:44px;padding:4px 8px}
+    .milestone-toggle{display:flex;align-items:center;gap:8px;min-height:44px}
+    .milestone-toggle input{width:auto;margin:0;flex:none}
+    .tiny{color:var(--muted);font-size:12px;line-height:1.45;margin:9px 0 0}
+
+    .stats-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:6px;
+      margin-top:6px;
+    }
+
+    .stat-box{
+      border:1px solid var(--line);
+      background:#fff;
+      padding:7px 9px;
+    }
+
+    .stat-box strong{display:block;font-size:22px;line-height:1.1}
+    .stat-box span{color:var(--muted);font-size:12px;font-weight:750}
+    #maxRateBox{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    #maxRateBox strong{white-space:nowrap}
+
+    .annual-goal{
+      margin-top:8px;padding:10px;border:1px solid var(--line);background:var(--panel-2);
+    }
+    .annual-goal h4{margin:0 0 4px;font-size:15px}
+    .annual-goal h4,.range-endpoints{display:flex;justify-content:space-between;gap:8px}
+    .annual-goal input[type="range"]{display:block;margin:0;min-height:44px;padding:0;border:0;background:transparent;accent-color:var(--text);touch-action:pan-y}
+    .range-endpoints{color:var(--muted);font-size:12px}
+    .annual-budget{margin:6px 0 0;font-size:14px;font-weight:750}
+    .monthly-chart{display:block;width:100%;height:auto;overflow:visible}
+    .monthly-chart text{fill:var(--text);font-size:11px;text-anchor:middle}
+    .monthly-chart rect{fill:var(--line-dark)}
+    .monthly-chart path,.monthly-chart polyline{fill:none;stroke:var(--text);stroke-width:1.5}
+    .monthly-chart path{stroke:var(--line-dark);stroke-width:1}
+
+    .danger-zone{border:1px solid #d5a0a0;background:#fffafa;padding:10px}
+    .version{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:calc(18px + var(--safe-bottom));
+      z-index:100;
+      transform:translateX(-50%) translateY(20px);
+      background:#173247;
+      color:#fff;
+      padding:10px 14px;
+      border-radius:0;
+      opacity:0;
+      pointer-events:none;
+      transition:.18s ease;
+      font-size:13px;
+      font-weight:750;
+      max-width:calc(100% - 28px);
+      text-align:center;
+    }
+
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+
+    @media(min-width:560px){
+      .action-grid{grid-template-columns:1fr 1fr}
+    }
+
+    @media(max-width:559px){
+      .app{min-height:100dvh;padding-bottom:var(--safe-bottom)}
+      .page-header{min-height:0;padding:max(8px, env(safe-area-inset-top)) 14px 6px}
+      main{padding-top:12px}
+      .today-card{padding:10px 14px}
+      .today-status{min-height:0;margin:2px 0 8px}
+      .series-card{margin-top:10px}
+      .series-value{padding:9px 12px}
+      .series-value strong{font-size:28px;margin-bottom:3px}
+      .series-detail{margin-top:3px}
+      .calendar-card{margin-top:10px;padding:12px 16px}
+      .section-head{margin-bottom:8px}
+      .legend{margin-bottom:9px}
+      .day-cell{aspect-ratio:auto;min-height:46px;padding:2px}
+      .version{margin-top:12px}
+    }
+
+    @media(min-width:390px) and (max-width:559px){
+      .action-grid{grid-template-columns:1fr 1fr}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="page-header">
+    <div class="header-mark" aria-hidden="true">🍷</div>
+    <div class="header-title" id="headerDate">—</div>
+    <button class="icon-button" id="settingsButton" type="button" title="Einstellungen" aria-label="Einstellungen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"></path>
+      </svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="today-card">
+      <div class="eyebrow">Heute</div>
+      <p class="today-status">Status: <strong id="todayStatus">Offen</strong></p>
+      <div class="action-grid">
+        <button class="primary" id="freeButton" type="button">Kein Alkohol</button>
+        <button class="danger-button" id="alcoholButton" type="button">Alkohol</button>
+      </div>
+    </section>
+
+    <section class="series-card" id="seriesCard">
+      <div class="series-value">
+        <strong id="currentStreakValue">0</strong>
+        <span>Aktuelle Serie</span>
+        <small class="series-detail" id="currentStreakDetail">Noch keine Serie</small>
+      </div>
+      <div class="series-value">
+        <strong id="bestStreakValue">0</strong>
+        <span>Längste Serie</span>
+        <small class="series-detail" id="bestStreakDetail">Noch keine Serie</small>
+      </div>
+    </section>
+
+    <section class="calendar-card">
+      <div class="section-head">
+        <div>
+          <h2>Letzte 21 Tage</h2>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="dot free"></i>Kein Alkohol</span>
+        <span><i class="dot alcohol"></i>Alkohol</span>
+        <span><i class="dot open"></i>Offen</span>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+    </section>
+
+    <section class="calendar-card" aria-labelledby="monthlyTitle">
+      <div class="section-head"><h2 id="monthlyTitle">Alkoholfreie Tage <span id="monthlyYear"></span></h2></div>
+      <svg class="monthly-chart" id="monthlyChart" viewBox="0 0 360 112" role="img"></svg>
+    </section>
+
+    <div class="version">Alkohol-Tracker v2.2.2</div>
+  </main>
+</div>
+
+<dialog id="editDialog">
+  <div class="dialog-shell">
+    <div class="dialog-head">
+      <div>
+        <h2>Status bearbeiten</h2>
+        <p id="editDialogDate">—</p>
+      </div>
+      <button class="close-button" type="button" data-close="editDialog" aria-label="Schließen">×</button>
+    </div>
+
+    <div class="choice-grid">
+      <button class="primary" id="dialogFreeButton" type="button">Kein Alkohol</button>
+      <button class="danger-button" id="dialogAlcoholButton" type="button">Alkohol</button>
+      <button class="ghost" id="dialogOpenButton" type="button">Offen</button>
+    </div>
+
+    <div class="reason-wrap" id="reasonWrap" hidden>
+      <label for="reasonInput">Anlass oder Notiz (optional)</label>
+      <textarea id="reasonInput" maxlength="500" placeholder="z. B. Geburtstag, Konzert, Restaurant …"></textarea>
+      <div class="dialog-actions">
+        <button class="ghost" id="reasonCancelButton" type="button">Zurück</button>
+        <button class="danger-button" id="reasonSaveButton" type="button">Alkohol speichern</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="settingsDialog" aria-labelledby="settingsTitle">
+  <header class="page-header">
+    <h2 class="header-title" id="settingsTitle">Einstellungen</h2>
+    <button class="icon-button" type="button" data-close="settingsDialog" aria-label="Zurück">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 3 2 8l5 5M2 8h13a6 6 0 0 1 0 12h-6"/>
+      </svg>
+    </button>
+  </header>
+  <div class="dialog-shell">
+    <section class="settings-section">
+      <h3>Statistiken</h3>
+      <div class="stats-period-control">
+        <label for="statsPeriodSelect">Zeitraum auswählen</label>
+        <select id="statsPeriodSelect"></select>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box"><strong id="statRecorded">0</strong><span>Erfasste Tage</span></div>
+        <div class="stat-box"><strong id="statAlcohol">0</strong><span>mit Alkohol</span></div>
+        <div class="stat-box"><strong id="statFree">0</strong><span>Ohne Alkohol</span></div>
+        <div class="stat-box"><strong id="statRate">0 %</strong><span>in Prozent</span></div>
+        <div class="stat-box" id="maxRateBox" hidden>
+          <span>Maximalquote zum Jahresende</span>
+          <strong id="statMaxRate">100 %</strong>
+        </div>
+      </div>
+      <div class="annual-goal" id="annualGoal" hidden>
+        <h4><span id="annualGoalTitle">Jahresziel</span><output id="annualGoalValue" for="annualGoalInput" aria-live="off">–</output></h4>
+        <input id="annualGoalInput" type="range" min="0" max="100" step="1" value="0" aria-label="Jahresziel: alkoholfreie Tage in Prozent">
+        <div class="range-endpoints" aria-hidden="true"><span>0 %</span><span>100 %</span></div>
+        <p class="annual-budget">Restbudget: <output id="annualBudget" for="annualGoalInput" aria-live="off">–</output></p>
+      </div>
+    </section>
+
+    <section class="settings-section">
+      <h3>Backup</h3>
+      <div class="settings-grid">
+        <button class="secondary" id="exportCsvButton" type="button">CSV exportieren</button>
+        <label class="file-label" for="importFile">CSV importieren</label>
+      </div>
+      <input class="visually-hidden" id="importFile" type="file" accept=".csv,text/csv,text/plain">
+    </section>
+
+    <section class="settings-section">
+      <h3>Meilensteine</h3>
+      <label class="milestone-toggle"><input type="checkbox" id="milestoneEnabled" checked> Hinweise bei erreichten Serien anzeigen</label>
+      <p class="tiny">5, 10, 21, 30, 50 und 100 Tage. Allgemeine Hinweise, keine individuelle Gesundheitsprognose.</p>
+    </section>
+    <section class="settings-section">
+      <div class="danger-zone">
+        <h3>Daten löschen</h3>
+        <button class="danger-button" id="resetButton" type="button">Alle lokalen Daten löschen</button>
+        <p class="tiny">Diese Aktion kann nicht rückgängig gemacht werden. Vorher am besten eine CSV-Datei exportieren.</p>
+      </div>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="milestoneDialog"><div class="dialog-shell"><div class="dialog-head"><h2 id="milestoneTitle">Meilenstein</h2><button class="close-button" type="button" data-close="milestoneDialog">×</button></div><p id="milestoneText"></p><p class="tiny">Gesundheitliche Veränderungen sind individuell.</p><button class="primary" type="button" id="milestoneOk">Weiter</button></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  const STORAGE_KEY = 'alcohol-tracker-v7';
+  const META_KEY = 'alcohol-tracker-v7:meta';
+  const ANNUAL_GOALS_KEY = 'alcohol-tracker:annual-goals';
+  const LEGACY_KEYS = ['alcoholTrackerEntries','alcohol-tracker-v6','alcohol-tracker'];
+  const MAX_REASON_LENGTH = 500;
+  const MILESTONE_SETTING_KEY = 'alcohol-tracker:milestones-enabled';
+  const MILESTONES = {
+    5:'In den ersten alkoholfreien Tagen können sich Schlaf und Erholung verbessern.',
+    10:'Nach rund zehn Tagen berichten manche Menschen über besseren Schlaf und mehr Energie.',
+    21:'Drei Wochen ohne Alkohol können helfen, Gewohnheiten und Auslöser bewusster wahrzunehmen.',
+    30:'Nach etwa einem Monat können sich bei manchen Menschen Blutdruck und Leberwerte verbessern.',
+    50:'Eine längere alkoholfreie Phase vermeidet weitere alkoholbedingte Belastungen.',
+    100:'100 Tage ohne Alkohol: Langfristige Vorteile hängen vom gesamten Konsummuster ab.'
+  };
+
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2,'0');
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const parseIso = value => {
+    const [y,m,d] = String(value).split('-').map(Number);
+    return new Date(y,m-1,d);
+  };
+  const addDays = (value, amount) => {
+    const date = typeof value === 'string' ? parseIso(value) : new Date(value);
+    date.setDate(date.getDate()+amount);
+    return iso(date);
+  };
+  const today = () => iso(new Date());
+
+  const state = {
+    entries: loadEntries(),
+    selectedDate: today()
+  };
+  let renderedDate = today();
+  let dayTimer;
+
+  function normalizeEntry(entry){
+    if (!entry || typeof entry !== 'object') return null;
+    if (entry.a === 0 || entry.status === 'free' || entry.alcohol === false) return {a:0};
+    if (entry.a === 1 || entry.status === 'alcohol' || entry.alcohol === true){
+      return {a:1,r:String(entry.r ?? entry.reason ?? entry.note ?? '').slice(0,MAX_REASON_LENGTH)};
+    }
+    return null;
+  }
+
+  function loadEntries(){
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw){
+      for (const key of LEGACY_KEYS){
+        raw = localStorage.getItem(key);
+        if (raw) break;
+      }
+    }
+    if (!raw) return {};
+    try{
+      const parsed = JSON.parse(raw);
+      const source = parsed.entries || parsed.days || parsed;
+      const result = {};
+      Object.entries(source || {}).forEach(([date,entry])=>{
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+        const normalized = normalizeEntry(entry);
+        if (normalized) result[date] = normalized;
+      });
+      return result;
+    }catch{
+      return {};
+    }
+  }
+
+  function saveEntries(){
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(state.entries));
+    const keys = Object.keys(state.entries).sort();
+    if (keys.length){
+      localStorage.setItem(META_KEY,JSON.stringify({trackStart:keys[0],trackEnd:keys[keys.length-1]}));
+    }else{
+      localStorage.removeItem(META_KEY);
+    }
+  }
+
+  function formatLongDate(value){
+    return new Intl.DateTimeFormat('de-DE',{
+      weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'
+    }).format(parseIso(value));
+  }
+
+  function formatShortDate(value){
+    if (!value) return '—';
+    return new Intl.DateTimeFormat('de-DE',{
+      day:'2-digit',month:'2-digit',year:'2-digit'
+    }).format(parseIso(value));
+  }
+
+  function statusOf(date){
+    const entry = state.entries[date];
+    if (!entry) return 'open';
+    return entry.a === 1 ? 'alcohol' : 'free';
+  }
+
+  function statusLabel(status){
+    if (status === 'free') return 'Kein Alkohol';
+    if (status === 'alcohol') return 'Alkohol';
+    return 'Offen';
+  }
+
+  function setEntry(date,status,reason=''){
+    const before = calculateCurrentStreak().length;
+    const wasFree = statusOf(date) === 'free';
+    if (status === 'open'){
+      delete state.entries[date];
+    }else if (status === 'free'){
+      state.entries[date] = {a:0};
+    }else{
+      state.entries[date] = {a:1,r:String(reason).trim().slice(0,MAX_REASON_LENGTH)};
+    }
+    saveEntries();
+    render();
+    if (date === today() && status === 'free' && !wasFree && localStorage.getItem(MILESTONE_SETTING_KEY) !== 'false'){
+      const after = calculateCurrentStreak().length;
+      if (after > before && MILESTONES[after]){
+        $('milestoneTitle').textContent = `${after} Tage alkoholfrei!`;
+        $('milestoneText').textContent = MILESTONES[after];
+        $('milestoneDialog').showModal();
+      }
+    }
+  }
+
+  function calculateCurrentStreak(){
+    let cursor = today();
+    if (statusOf(cursor) !== 'free') return {length:0,start:null,end:null};
+
+    let length = 0;
+    let start = cursor;
+    while (statusOf(cursor) === 'free'){
+      length += 1;
+      start = cursor;
+      cursor = addDays(cursor,-1);
+    }
+    return {length,start,end:today()};
+  }
+
+  function calculateBestStreak(){
+    const keys = Object.keys(state.entries).sort();
+    if (!keys.length) return {length:0,start:null,end:null};
+
+    let best = {length:0,start:null,end:null};
+    let current = {length:0,start:null,end:null};
+    let previousDate = null;
+
+    keys.forEach(date=>{
+      const isConsecutive = previousDate && addDays(previousDate,1) === date;
+      if (statusOf(date) === 'free'){
+        if (!isConsecutive || current.length === 0){
+          current = {length:1,start:date,end:date};
+        }else{
+          current.length += 1;
+          current.end = date;
+        }
+        if (current.length > best.length) best = {...current};
+      }else{
+        current = {length:0,start:null,end:null};
+      }
+      previousDate = date;
+    });
+
+    return best;
+  }
+
+  function renderHeaderAndToday(){
+    const key = today();
+    $('headerDate').textContent = new Intl.DateTimeFormat('de-DE',{
+      weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'
+    }).format(parseIso(key));
+    const status = statusOf(key);
+    $('todayStatus').textContent = statusLabel(status);
+    $('todayStatus').style.color = status === 'free' ? 'var(--success)' : status === 'alcohol' ? 'var(--danger)' : 'var(--text)';
+  }
+
+  function renderSeries(){
+    const current = calculateCurrentStreak();
+    const best = calculateBestStreak();
+
+    $('currentStreakValue').textContent = current.length;
+    $('currentStreakDetail').textContent = current.length
+      ? `seit ${formatShortDate(current.start)}`
+      : 'Heute noch keine laufende Serie';
+
+    $('bestStreakValue').textContent = best.length;
+    $('bestStreakDetail').textContent = best.length
+      ? `${formatShortDate(best.start)} – ${formatShortDate(best.end)}`
+      : 'Noch keine Serie';
+  }
+
+  function renderCalendar(){
+    const grid = $('calendarGrid');
+    grid.innerHTML = '';
+    const end = today();
+    const start = addDays(end,-20);
+    const weekday = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+
+    for (let cursor=start; cursor<=end; cursor=addDays(cursor,1)){
+      const status = statusOf(cursor);
+      const date = parseIso(cursor);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `day-cell ${status}${cursor===end?' today':''}`;
+      button.title = `${formatLongDate(cursor)}: ${statusLabel(status)}`;
+      button.innerHTML = `
+        <span class="day-weekday">${weekday[date.getDay()]}</span>
+        <span class="day-number">${date.getDate()}</span>
+        <span class="day-symbol">${status==='free'?'✓':status==='alcohol'?'×':'?'}</span>
+      `;
+      button.addEventListener('click',()=>openEditDialog(cursor));
+      grid.appendChild(button);
+    }
+  }
+
+  function renderMonthlyChart(year){
+    const months = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+    const counts = Array(12).fill(0);
+    for (const [date, entry] of Object.entries(state.entries)){
+      const month = Number(date.slice(5,7));
+      if (date.startsWith(year+'-') && entry.a === 0 && month >= 1 && month <= 12){
+        counts[month-1]++;
+      }
+    }
+
+    const baseline = 90;
+    const points = counts.map((count,i)=>({x:15+i*30,y:baseline-count*2.35}));
+    const chart = $('monthlyChart');
+    $('monthlyYear').textContent = year;
+    chart.setAttribute('aria-label',months.map((month,i)=>month+' '+counts[i]).join(', ')+'.');
+    chart.innerHTML = '<path d="M0 90H360"/>' +
+      points.map(({x,y})=>'<rect x="'+(x-8)+'" y="'+y+'" width="16" height="'+(baseline-y)+'"/>').join('') +
+      '<polyline points="'+points.map(({x,y})=>x+','+y).join(' ')+'"/>' +
+      points.map(({x,y},i)=>'<text x="'+x+'" y="'+(y-5)+'">'+counts[i]+'</text>'+
+        '<text x="'+x+'" y="106">'+months[i][0]+'</text>').join('');
+  }
+
+  function loadAnnualGoals(){
+    try{
+      const goals = JSON.parse(localStorage.getItem(ANNUAL_GOALS_KEY));
+      return Object.fromEntries(Object.entries(goals ?? {}).filter(([year, goal])=>
+        /^\d{4}$/.test(year) && Number.isInteger(goal) && goal>=0 && goal<=100
+      ));
+    }catch{
+      return {};
+    }
+  }
+
+  function getAvailableYears(){
+    const years = new Set(Object.keys(state.entries).map(date=>date.slice(0,4)));
+    Object.keys(loadAnnualGoals()).forEach(year=>years.add(year));
+    const currentYear = today().slice(0,4);
+    years.add(currentYear);
+    years.add(String(Number(currentYear)-1));
+    return [...years].sort((a,b)=>Number(b)-Number(a));
+  }
+
+  function renderStatsOptions(preferredPeriod){
+    const select = $('statsPeriodSelect');
+    const currentYear = today().slice(0,4);
+    const previous = preferredPeriod || select.value || currentYear;
+    select.innerHTML = '<option value="all">Gesamt</option>';
+    getAvailableYears().forEach(year=>{
+      const option = document.createElement('option');
+      option.value = year;
+      option.textContent = year;
+      select.appendChild(option);
+    });
+    select.value = [...select.options].some(option=>option.value===previous)
+      ? previous
+      : currentYear;
+    renderStatistics();
+  }
+
+  function renderStatistics(){
+    const selected = $('statsPeriodSelect').value || 'all';
+    const dates = Object.keys(state.entries)
+      .filter(date=>selected==='all' || date.startsWith(selected+'-'));
+
+    const recorded = dates.length;
+    const alcohol = dates.filter(date=>state.entries[date].a===1).length;
+    const free = recorded-alcohol;
+    const rate = recorded ? Math.round(free/recorded*100) : 0;
+
+    $('statRecorded').textContent = recorded;
+    $('statFree').textContent = free;
+    $('statAlcohol').textContent = alcohol;
+    $('statRate').textContent = `${rate} %`;
+    const isYear = /^\d{4}$/.test(selected);
+    $('maxRateBox').hidden = !isYear;
+    $('annualGoal').hidden = !isYear;
+    if (isYear){
+      const year = Number(selected);
+      const daysInYear = new Date(year,1,29).getMonth() === 1 ? 366 : 365;
+      const maximum = Math.round((daysInYear-alcohol)/daysInYear*100);
+      $('statMaxRate').textContent = `${maximum} %`;
+      const goal = loadAnnualGoals()[selected];
+      $('annualGoalTitle').textContent = `Jahresziel ${selected}`;
+      $('annualGoalInput').value = goal ?? 0;
+      renderAnnualBudget(goal,daysInYear,alcohol);
+    }
+  }
+
+  function renderAnnualBudget(goal,daysInYear,alcohol){
+    $('annualGoalValue').textContent = goal === undefined ? '–' : `${goal} %`;
+    const budget = $('annualBudget');
+    if (goal === undefined){
+      budget.textContent = '–';
+      return;
+    }
+
+    const allowed = Math.floor(daysInYear*(100-goal)/100);
+    const remaining = allowed-alcohol;
+    budget.textContent = (remaining === 1 ? '1 Tag' : `${Math.max(0,remaining)} Tage`) +
+      (remaining < 0 ? ' (überschritten)' : '');
+  }
+
+  function render(){
+    const date = today();
+    const year = date.slice(0,4);
+    const yearChanged = renderedDate.slice(0,4) !== year;
+    renderedDate = date;
+    renderHeaderAndToday();
+    renderSeries();
+    renderCalendar();
+    renderMonthlyChart(year);
+    renderStatsOptions(yearChanged ? year : undefined);
+  }
+
+  function refreshCalendarDate(){
+    clearTimeout(dayTimer);
+    if (renderedDate !== today()) render();
+    const midnight = new Date();
+    midnight.setHours(24,0,0,0);
+    dayTimer = setTimeout(refreshCalendarDate,Math.max(0,midnight.getTime()-Date.now())+100);
+  }
+
+  function openEditDialog(date){
+    state.selectedDate = date;
+    $('editDialogDate').textContent = formatLongDate(date);
+    $('reasonWrap').hidden = true;
+    $('reasonInput').value = state.entries[date]?.r || '';
+    $('editDialog').showModal();
+  }
+
+  function showReasonEditor(){
+    $('reasonWrap').hidden = false;
+    setTimeout(()=>$('reasonInput').focus(),0);
+  }
+
+  function closeDialog(id){
+    const dialog = $(id);
+    if (dialog.open) dialog.close();
+  }
+
+  function toast(message){
+    const element = $('toast');
+    element.textContent = message;
+    element.classList.add('show');
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(()=>element.classList.remove('show'),1600);
+  }
+
+  function csvCell(value){
+    return `"${String(value ?? '').replaceAll('"','""')}"`;
+  }
+
+  function exportCsv(){
+    const dates = Object.keys(state.entries).sort();
+    if (!dates.length){
+      toast('Keine Daten zum Exportieren');
+      return;
+    }
+    const rows = [['Datum','Alkohol','Anlass']];
+    dates.forEach(date=>{
+      const entry = state.entries[date];
+      rows.push([date,entry.a===1?'Ja':'Nein',entry.a===1?(entry.r||''):'']);
+    });
+    const csv = '\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\n');
+    const blob = new Blob([csv],{type:'text/csv;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `alkohol-tracker-${today()}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    toast('CSV exportiert');
+  }
+
+  function detectDelimiter(line){
+    return (line.match(/;/g)||[]).length >= (line.match(/,/g)||[]).length ? ';' : ',';
+  }
+
+  function parseCsvLine(line,delimiter){
+    const values=[];
+    let current='';
+    let quoted=false;
+    for (let i=0;i<line.length;i++){
+      const char=line[i];
+      if (char==='"'){
+        if (quoted && line[i+1]==='"'){
+          current+='"';
+          i++;
+        }else{
+          quoted=!quoted;
+        }
+      }else if (char===delimiter && !quoted){
+        values.push(current.trim());
+        current='';
+      }else{
+        current+=char;
+      }
+    }
+    values.push(current.trim());
+    return values;
+  }
+
+  async function importCsv(file){
+    try{
+      const text = await file.text();
+      const lines = text.replace(/^\ufeff/,'').split(/\r?\n/).filter(line=>line.trim());
+      if (lines.length<2) throw new Error('CSV enthält keine Daten');
+
+      const delimiter = detectDelimiter(lines[0]);
+      const header = parseCsvLine(lines[0],delimiter).map(value=>value.toLowerCase());
+      const dateIndex = header.findIndex(value=>value.includes('datum'));
+      const alcoholIndex = header.findIndex(value=>value==='alkohol' || value.includes('status'));
+      const reasonIndex = header.findIndex(value=>value.includes('anlass') || value.includes('grund') || value.includes('notiz'));
+
+      if (dateIndex<0 || alcoholIndex<0) throw new Error('Spalten Datum und Alkohol fehlen');
+
+      const imported = {};
+      let count=0;
+
+      for (let i=1;i<lines.length;i++){
+        const columns = parseCsvLine(lines[i],delimiter);
+        const date = String(columns[dateIndex]||'').trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+
+        const value = String(columns[alcoholIndex]||'').trim().toLowerCase();
+        if (['ja','1','true','alkohol','yes'].includes(value)){
+          imported[date] = {a:1,r:String(reasonIndex>=0?columns[reasonIndex]||'':'').slice(0,MAX_REASON_LENGTH)};
+          count++;
+        }else if (['nein','0','false','kein alkohol','alkoholfrei','no'].includes(value)){
+          imported[date] = {a:0};
+          count++;
+        }
+      }
+
+      if (!count) throw new Error('Keine gültigen Einträge gefunden');
+      if (!confirm(`${count} Einträge importieren? Einträge mit gleichem Datum werden aktualisiert.`)) return;
+
+      state.entries = {...state.entries,...imported};
+      saveEntries();
+      render();
+      toast(`${count} Einträge importiert`);
+    }catch(error){
+      alert(`Import fehlgeschlagen: ${error.message}`);
+    }finally{
+      $('importFile').value='';
+    }
+  }
+
+  $('freeButton').addEventListener('click',()=>{
+    setEntry(today(),'free');
+    toast('Kein Alkohol gespeichert');
+  });
+
+  $('alcoholButton').addEventListener('click',()=>{
+    openEditDialog(today());
+    showReasonEditor();
+  });
+
+  $('settingsButton').addEventListener('click',()=>{
+    refreshCalendarDate();
+    renderStatsOptions(today().slice(0,4));
+    $('settingsDialog').showModal();
+  });
+
+  $('dialogFreeButton').addEventListener('click',()=>{
+    setEntry(state.selectedDate,'free');
+    closeDialog('editDialog');
+    toast('Kein Alkohol gespeichert');
+  });
+
+  $('dialogAlcoholButton').addEventListener('click',showReasonEditor);
+
+  $('dialogOpenButton').addEventListener('click',()=>{
+    setEntry(state.selectedDate,'open');
+    closeDialog('editDialog');
+    toast('Tag auf Offen gesetzt');
+  });
+
+  $('reasonCancelButton').addEventListener('click',()=>{
+    $('reasonWrap').hidden=true;
+  });
+
+  $('reasonSaveButton').addEventListener('click',()=>{
+    setEntry(state.selectedDate,'alcohol',$('reasonInput').value);
+    closeDialog('editDialog');
+    toast('Alkohol gespeichert');
+  });
+
+  $('statsPeriodSelect').addEventListener('change',renderStatistics);
+  function saveAnnualGoal(){
+    if (renderedDate !== today()){
+      refreshCalendarDate();
+      return;
+    }
+    const year = $('statsPeriodSelect').value;
+    if (!/^\d{4}$/.test(year)) return;
+    const goals = loadAnnualGoals();
+    const goal = $('annualGoalInput').valueAsNumber;
+    if (goals[year] === goal) return;
+    goals[year] = goal;
+    localStorage.setItem(ANNUAL_GOALS_KEY,JSON.stringify(goals));
+    const daysInYear = new Date(Number(year),1,29).getMonth() === 1 ? 366 : 365;
+    renderAnnualBudget(goal,daysInYear,Number($('statAlcohol').textContent));
+  }
+  $('annualGoalInput').addEventListener('input',saveAnnualGoal);
+  $('annualGoalInput').addEventListener('click',saveAnnualGoal);
+  $('milestoneEnabled').checked = localStorage.getItem(MILESTONE_SETTING_KEY) !== 'false';
+  $('milestoneEnabled').addEventListener('change',()=>localStorage.setItem(MILESTONE_SETTING_KEY,String($('milestoneEnabled').checked)));
+  $('milestoneOk').addEventListener('click',()=>closeDialog('milestoneDialog'));
+  $('exportCsvButton').addEventListener('click',exportCsv);
+  $('importFile').addEventListener('change',event=>{
+    const file = event.target.files?.[0];
+    if (file) importCsv(file);
+  });
+
+  $('resetButton').addEventListener('click',()=>{
+    if (!confirm('Wirklich alle lokal gespeicherten Daten löschen?')) return;
+    if (!confirm('Letzte Bestätigung: Alle Einträge und Jahresziele werden unwiderruflich gelöscht.')) return;
+    state.entries={};
+    localStorage.removeItem(ANNUAL_GOALS_KEY);
+    saveEntries();
+    render();
+    closeDialog('settingsDialog');
+    toast('Alle Daten gelöscht');
+  });
+
+  document.querySelectorAll('[data-close]').forEach(button=>{
+    button.addEventListener('click',()=>closeDialog(button.dataset.close));
+  });
+
+  document.querySelectorAll('dialog').forEach(dialog=>{
+    dialog.addEventListener('click',event=>{
+      if (event.target !== dialog) return;
+      const rect=dialog.getBoundingClientRect();
+      const inside=event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom;
+      if (!inside) dialog.close();
+    });
+  });
+
+  render();
+  refreshCalendarDate();
+  window.addEventListener('pageshow',refreshCalendarDate);
+  document.addEventListener('visibilitychange',()=>{
+    if (!document.hidden) refreshCalendarDate();
+  });
+})();
+</script>
+</body>
+</html>
