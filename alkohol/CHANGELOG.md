@@ -1,5 +1,8 @@
 # Versionshistorie
 
+## v3.0.1
+- Der Zurück-Pfeil in den Tagesdetails führt zum Kalender des jeweiligen Trackers. Der zweite Zurück-Button entfällt.
+
 ## v3.0.0
 - Die Startseiten-Einstellungen verlinken v2.2.2 als Rückfalloption. Beide Versionen nutzen denselben lokalen Alkohol-Datenbestand. Der Versionswechsel erfordert keinen Import.
 - Gemeinsame Startseite mit Tageserfassung für Alkohol und Softdrinks und direktem Zugang zu beiden Trackern.
