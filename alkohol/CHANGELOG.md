@@ -1,5 +1,13 @@
 # Versionshistorie
 
+## v3.0.0
+- Die Startseiten-Einstellungen verlinken v2.2.2 als Rückfalloption. Beide Versionen nutzen denselben lokalen Alkohol-Datenbestand. Der Versionswechsel erfordert keinen Import.
+- Gemeinsame Startseite mit Tageserfassung für Alkohol und Softdrinks und direktem Zugang zu beiden Trackern.
+- Gründe für Alkohol in den Einstellungen pflegen. Bei Einträgen ab dem 01.01.2027 ist die Auswahl für Ja verpflichtend. Frühere Notizen und entfernte Gründe bleiben in den Einträgen erhalten.
+- Softdrinks mit eigenem Kalender, Serien, Monatsansicht, Statistik, Jahresziel, Meilensteinen und CSV-Backup. Beide Tracker speichern ihre Daten getrennt.
+- Einstellungen, Tagesbearbeitung, Meilensteine und Bestätigungen erscheinen innerhalb der Seite.
+- Der CSV-Import liest mehrzeilige Anlässe und meldet fehlende Pflichtgründe vor dem Import.
+
 ## v2.2.2
 - Startseite und Einstellungen verwenden dieselbe Kopfzeile für die Position von Titel und Symbol.
 
