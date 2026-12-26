@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#dcefff">
   <meta name="color-scheme" content="light">
-  <title>Alkohol-Tracker</title>
+  <title>Tagesübersicht</title>
   <style>
     :root{
       --bg:#eef7ff;
@@ -278,39 +278,43 @@
     .day-number{font-size:19px;font-weight:900;line-height:1.1}
     .day-symbol{font-size:12px;font-weight:900;line-height:1}
 
-    dialog{
-      width:min(690px,calc(100% - 20px));
-      max-height:calc(100dvh - 20px);
-      border:1px solid var(--line-dark);
-      border-radius:0;
-      padding:0;
-      color:var(--text);
-      background:var(--panel);
-      box-shadow:0 24px 70px rgba(23,50,71,.28);
+    .drink-heading,.reason-row,.reason-form,.edit-heading{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
     }
-
-    dialog::backdrop{background:rgba(23,50,71,.42);backdrop-filter:blur(3px)}
-    .dialog-shell{padding:18px}
-    .dialog-head{
-      display:flex;
-      align-items:flex-start;
-      justify-content:space-between;
-      gap:12px;
-      margin-bottom:18px;
-    }
-
-    .dialog-head h2{margin:0;font-size:22px}
-    .dialog-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
-    .close-button{
-      width:40px;height:40px;min-width:40px;
-      border:1px solid var(--line-dark);
-      border-radius:0;
-      background:#fff;color:var(--text);
-      cursor:pointer;font-size:21px;
-    }
-
-    .choice-grid{display:grid;gap:10px}
-    .reason-wrap{margin-top:14px}
+    .drink-heading h2,.edit-heading h2{margin:0;font-size:19px}
+    .drink-heading{margin-bottom:14px}
+    .drink-heading strong{font-size:14px}
+    .quick-card + .quick-card{margin-top:14px}
+    .action-grid button[aria-pressed="false"]{background:var(--panel);color:var(--text);border-color:var(--line)}
+    .tracker-link{margin-top:12px;width:100%;display:flex;align-items:center;justify-content:space-between}
+    .tracker-link span{font-size:21px;line-height:1}
+    .reason-wrap,.reason-form,.edit-heading,#confirmArea{margin-top:12px}
+    .reason-wrap select,.reason-wrap button{margin-top:6px}
+    #editStatus{overflow-wrap:anywhere;white-space:pre-line}
+    #trackerName{margin-bottom:3px}
+    .reason-form .secondary{padding-inline:10px}
+    #settingsPage .settings-section h3{overflow-wrap:anywhere}
+    .reason-form input{flex:1;min-width:0}
+    .reason-row{border-bottom:1px solid var(--line);padding:5px 0;overflow-wrap:anywhere}
+    .reason-row button{flex:none}
+    .reason-row span{min-width:0}
+    .reason-wrap select,.reason-form input,textarea{font-size:16px}
+    .edit-heading{margin:0 0 12px}
+    .edit-heading h2{font-size:16px}
+    .notice{background:var(--panel-2);padding:10px;margin:12px 0 0;font-size:14px}
+    .notice p{margin:4px 0}
+    .settings-section:first-child{border-top:0}
+    .action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #trackerBack{grid-column:1;grid-row:1}
+    .page-header .icon-button{justify-self:end}
+    #trackerBack{justify-self:start}
+    #settingsPage{padding-top:0}
+    #reasonNote{overflow-wrap:anywhere}
+    #reasonNote:empty{display:none}
+    #reasonWrap select{min-width:0;text-overflow:ellipsis}
+    .reason-wrap select{display:block;width:100%}
+    .reason-wrap button{width:100%}
+    .today-card .small-button,.settings-section .small-button{min-height:44px}
     label{font-size:13px;font-weight:800;color:var(--muted)}
     textarea,input,select{
       width:100%;
@@ -322,20 +326,13 @@
     }
     textarea{min-height:92px;resize:vertical;margin-top:6px}
 
-    .dialog-actions{
+    .confirmation-buttons{
       display:grid;
       grid-template-columns:1fr 1fr;
       gap:10px;
       margin-top:16px;
     }
 
-    #settingsDialog{
-      width:min(760px,100%);max-width:100%;
-      height:100dvh;max-height:100dvh;
-      margin:auto;border:0;background:var(--bg);
-    }
-    #settingsDialog .dialog-shell{padding:0 14px calc(14px + var(--safe-bottom))}
-    #settingsDialog .settings-section:first-child{border-top:0}
     .settings-section{padding:10px 0;margin:0;border:0;border-top:1px solid var(--line);box-shadow:none;background:transparent}
     .settings-section h3{margin:0 0 6px;font-size:16px}
     .settings-section .tiny{margin-top:5px}
@@ -384,26 +381,8 @@
     .danger-zone{border:1px solid #d5a0a0;background:#fffafa;padding:10px}
     .version{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
 
-    .toast{
-      position:fixed;
-      left:50%;
-      bottom:calc(18px + var(--safe-bottom));
-      z-index:100;
-      transform:translateX(-50%) translateY(20px);
-      background:#173247;
-      color:#fff;
-      padding:10px 14px;
-      border-radius:0;
-      opacity:0;
-      pointer-events:none;
-      transition:.18s ease;
-      font-size:13px;
-      font-weight:750;
-      max-width:calc(100% - 28px);
-      text-align:center;
-    }
-
-    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    #feedback:empty{display:none}
+    #feedback{margin:10px 0 0;font-size:14px;font-weight:700;overflow-wrap:anywhere}
     .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 
     @media(min-width:560px){
@@ -435,7 +414,10 @@
 <body>
 <div class="app">
   <header class="page-header">
-    <div class="header-mark" aria-hidden="true">🍷</div>
+    <div class="header-mark" id="mark" aria-hidden="true">🍷</div>
+    <button class="icon-button" id="trackerBack" aria-label="Zurück zur Startseite" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 3 2 8l5 5M2 8h13a6 6 0 0 1 0 12h-6"/>
+      </svg></button>
     <div class="header-title" id="headerDate">—</div>
     <button class="icon-button" id="settingsButton" type="button" title="Einstellungen" aria-label="Einstellungen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
@@ -443,18 +425,54 @@
         <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"></path>
       </svg>
     </button>
+    <button class="icon-button" id="settingsBack" aria-label="Zurück" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 3 2 8l5 5M2 8h13a6 6 0 0 1 0 12h-6"/>
+      </svg></button>
   </header>
 
   <main>
-    <section class="today-card">
-      <div class="eyebrow">Heute</div>
+    <div id="homePage">
+      <section class="today-card quick-card">
+        <div class="drink-heading"><h2>🍷 Alkohol</h2><strong id="alcoholStatus">Offen</strong></div>
+        <div class="action-grid" role="group" aria-label="Alkohol heute">
+          <button class="primary" data-track="alcohol" data-answer="free">Nein</button>
+          <button class="danger-button" data-track="alcohol" data-answer="alcohol">Ja</button>
+        </div>
+        <div id="homeReason"></div>
+        <button class="secondary tracker-link" data-page="alcohol">Alkohol-Tracker <span aria-hidden="true">→</span></button>
+      </section>
+      <section class="today-card quick-card">
+        <div class="drink-heading"><h2>🥤 Softdrinks</h2><strong id="softStatus">Offen</strong></div>
+        <div class="action-grid" role="group" aria-label="Softdrinks heute">
+          <button class="primary" data-track="soft" data-answer="free">Nein</button>
+          <button class="danger-button" data-track="soft" data-answer="alcohol">Ja</button>
+        </div>
+        <button class="secondary tracker-link" data-page="soft">Softdrink-Tracker <span aria-hidden="true">→</span></button>
+      </section>
+    </div>
+
+    <div id="trackerPage" hidden>
+    <section class="today-card" id="trackerToday">
+      <div class="eyebrow" id="trackerName"></div>
       <p class="today-status">Status: <strong id="todayStatus">Offen</strong></p>
       <div class="action-grid">
-        <button class="primary" id="freeButton" type="button">Kein Alkohol</button>
-        <button class="danger-button" id="alcoholButton" type="button">Alkohol</button>
+        <button class="primary" id="freeButton">Kein Alkohol</button>
+        <button class="danger-button" id="alcoholButton">Alkohol</button>
       </div>
+      <div id="trackerReason"></div>
     </section>
 
+    <section class="today-card" id="editPage" hidden>
+      <div class="edit-heading"><h2 id="editDate"></h2><button class="ghost" id="cancelEdit">Zurück</button></div>
+      <p class="today-status" id="editStatus"></p>
+      <div class="action-grid">
+        <button class="primary" id="editFree"></button>
+        <button class="danger-button" id="editYes"></button>
+        <button class="ghost" id="editOpen">Offen</button>
+      </div>
+      <div id="editReason"></div>
+    </section>
+    <div id="historyPage">
     <section class="series-card" id="seriesCard">
       <div class="series-value">
         <strong id="currentStreakValue">0</strong>
@@ -475,60 +493,33 @@
         </div>
       </div>
       <div class="legend">
-        <span><i class="dot free"></i>Kein Alkohol</span>
-        <span><i class="dot alcohol"></i>Alkohol</span>
+        <span><i class="dot free"></i><span id="legendFree">Kein Alkohol</span></span>
+        <span><i class="dot alcohol"></i><span id="legendYes">Alkohol</span></span>
         <span><i class="dot open"></i>Offen</span>
       </div>
       <div class="calendar-grid" id="calendarGrid"></div>
     </section>
 
     <section class="calendar-card" aria-labelledby="monthlyTitle">
-      <div class="section-head"><h2 id="monthlyTitle">Alkoholfreie Tage <span id="monthlyYear"></span></h2></div>
+      <div class="section-head"><h2 id="monthlyTitle"><span id="chartLabel">Alkoholfreie Tage</span> <span id="monthlyYear"></span></h2></div>
       <svg class="monthly-chart" id="monthlyChart" viewBox="0 0 360 112" role="img"></svg>
     </section>
 
-    <div class="version">Alkohol-Tracker v2.2.2</div>
-  </main>
-</div>
-
-<dialog id="editDialog">
-  <div class="dialog-shell">
-    <div class="dialog-head">
-      <div>
-        <h2>Status bearbeiten</h2>
-        <p id="editDialogDate">—</p>
-      </div>
-      <button class="close-button" type="button" data-close="editDialog" aria-label="Schließen">×</button>
+    </div>
     </div>
 
-    <div class="choice-grid">
-      <button class="primary" id="dialogFreeButton" type="button">Kein Alkohol</button>
-      <button class="danger-button" id="dialogAlcoholButton" type="button">Alkohol</button>
-      <button class="ghost" id="dialogOpenButton" type="button">Offen</button>
-    </div>
-
-    <div class="reason-wrap" id="reasonWrap" hidden>
-      <label for="reasonInput">Anlass oder Notiz (optional)</label>
-      <textarea id="reasonInput" maxlength="500" placeholder="z. B. Geburtstag, Konzert, Restaurant …"></textarea>
-      <div class="dialog-actions">
-        <button class="ghost" id="reasonCancelButton" type="button">Zurück</button>
-        <button class="danger-button" id="reasonSaveButton" type="button">Alkohol speichern</button>
-      </div>
-    </div>
-  </div>
-</dialog>
-
-<dialog id="settingsDialog" aria-labelledby="settingsTitle">
-  <header class="page-header">
-    <h2 class="header-title" id="settingsTitle">Einstellungen</h2>
-    <button class="icon-button" type="button" data-close="settingsDialog" aria-label="Zurück">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M7 3 2 8l5 5M2 8h13a6 6 0 0 1 0 12h-6"/>
-      </svg>
-    </button>
-  </header>
-  <div class="dialog-shell">
-    <section class="settings-section">
+    <div id="settingsPage" hidden>
+      <section class="settings-section" id="reasonSettings">
+        <h3>Gründe für Alkoholkonsum</h3>
+        <form class="reason-form" id="reasonForm">
+          <input id="newReason" required maxlength="500" placeholder="Neuer Grund" aria-label="Neuer Grund">
+          <button class="secondary">Hinzufügen</button>
+        </form>
+        <div id="reasonList"></div>
+        <p class="tiny" id="fallbackLink"><a href="./v2.2.2.html">Bisherigen Alkohol-Tracker öffnen (v2.2.2)</a></p>
+      </section>
+      <div id="trackerSettings">
+      <section class="settings-section">
       <h3>Statistiken</h3>
       <div class="stats-period-control">
         <label for="statsPeriodSelect">Zeitraum auswählen</label>
@@ -536,8 +527,8 @@
       </div>
       <div class="stats-grid">
         <div class="stat-box"><strong id="statRecorded">0</strong><span>Erfasste Tage</span></div>
-        <div class="stat-box"><strong id="statAlcohol">0</strong><span>mit Alkohol</span></div>
-        <div class="stat-box"><strong id="statFree">0</strong><span>Ohne Alkohol</span></div>
+        <div class="stat-box"><strong id="statAlcohol">0</strong><span id="statWith">mit Alkohol</span></div>
+        <div class="stat-box"><strong id="statFree">0</strong><span id="statWithout">Ohne Alkohol</span></div>
         <div class="stat-box"><strong id="statRate">0 %</strong><span>in Prozent</span></div>
         <div class="stat-box" id="maxRateBox" hidden>
           <span>Maximalquote zum Jahresende</span>
@@ -564,31 +555,71 @@
     <section class="settings-section">
       <h3>Meilensteine</h3>
       <label class="milestone-toggle"><input type="checkbox" id="milestoneEnabled" checked> Hinweise bei erreichten Serien anzeigen</label>
-      <p class="tiny">5, 10, 21, 30, 50 und 100 Tage. Allgemeine Hinweise, keine individuelle Gesundheitsprognose.</p>
+      <p class="tiny" id="milestoneHint">5, 10, 21, 30, 50 und 100 Tage. Allgemeine Hinweise, keine individuelle Gesundheitsprognose.</p>
     </section>
     <section class="settings-section">
       <div class="danger-zone">
         <h3>Daten löschen</h3>
-        <button class="danger-button" id="resetButton" type="button">Alle lokalen Daten löschen</button>
+        <button class="danger-button" id="resetButton" type="button">Trackerdaten löschen</button>
         <p class="tiny">Diese Aktion kann nicht rückgängig gemacht werden. Vorher am besten eine CSV-Datei exportieren.</p>
       </div>
     </section>
-  </div>
-</dialog>
+      <div id="confirmArea" class="notice" hidden>
+        <p id="confirmText"></p>
+        <div class="confirmation-buttons">
+          <button class="ghost" id="cancelAction">Abbrechen</button>
+          <button class="secondary" id="confirmAction">Bestätigen</button>
+        </div>
+      </div>
+      </div>
+    </div>
 
-<dialog id="milestoneDialog"><div class="dialog-shell"><div class="dialog-head"><h2 id="milestoneTitle">Meilenstein</h2><button class="close-button" type="button" data-close="milestoneDialog">×</button></div><p id="milestoneText"></p><p class="tiny">Gesundheitliche Veränderungen sind individuell.</p><button class="primary" type="button" id="milestoneOk">Weiter</button></div></dialog>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div id="reasonWrap" class="reason-wrap" hidden>
+      <label id="reasonLabel" for="reasonSelect">Grund auswählen</label>
+      <select id="reasonSelect"></select>
+      <p class="tiny" id="reasonNote"></p>
+      <button class="secondary" id="manageReasons">Gründe verwalten</button>
+      <div id="legacyNote" hidden>
+        <label for="reasonInput">Anlass oder Notiz (optional)</label>
+        <textarea id="reasonInput" maxlength="500"></textarea>
+        <button class="danger-button" id="reasonSaveButton">Alkohol speichern</button>
+      </div>
+      <button class="ghost" id="reasonCancelButton">Abbrechen</button>
+    </div>
+    <section class="notice" id="milestone" hidden>
+      <strong id="milestoneTitle"></strong><p id="milestoneText"></p>
+      <button class="small-button" id="milestoneOk">Weiter</button>
+    </section>
+    <p id="feedback" role="status"></p>
+    <div class="version">Getränke-Tracker v3.0.0</div>
+  </main>
+</div>
 
 <script>
 (function(){
   'use strict';
 
-  const STORAGE_KEY = 'alcohol-tracker-v7';
-  const META_KEY = 'alcohol-tracker-v7:meta';
-  const ANNUAL_GOALS_KEY = 'alcohol-tracker:annual-goals';
-  const LEGACY_KEYS = ['alcoholTrackerEntries','alcohol-tracker-v6','alcohol-tracker'];
+  const trackers = {
+    alcohol:{
+      name:'Alkohol', icon:'🍷', free:'Kein Alkohol', chart:'Alkoholfreie Tage',
+      storage:'alcohol-tracker-v7', prefix:'alcohol-tracker',
+      legacy:['alcoholTrackerEntries','alcohol-tracker-v6','alcohol-tracker']
+    },
+    soft:{
+      name:'Softdrinks', icon:'🥤', free:'Keine Softdrinks', chart:'Softdrinkfreie Tage',
+      storage:'softdrink-tracker-v1', prefix:'softdrink-tracker', legacy:[]
+    }
+  };
+  const REASONS_KEY = 'alcohol-tracker:reasons';
+  const REASON_START = '2027-01-01';
+  let tracker = trackers.alcohol;
+  let page = 'home';
+  let returnPage = 'home';
+  let pendingAction;
+  let reasonDate;
+  let reasonDraft;
+  let resumeReason = false;
   const MAX_REASON_LENGTH = 500;
-  const MILESTONE_SETTING_KEY = 'alcohol-tracker:milestones-enabled';
   const MILESTONES = {
     5:'In den ersten alkoholfreien Tagen können sich Schlaf und Erholung verbessern.',
     10:'Nach rund zehn Tagen berichten manche Menschen über besseren Schlaf und mehr Energie.',
@@ -612,10 +643,8 @@
   };
   const today = () => iso(new Date());
 
-  const state = {
-    entries: loadEntries(),
-    selectedDate: today()
-  };
+  let selectedDate = today();
+  for (const source of Object.values(trackers)) source.entries = loadEntries(source);
   let renderedDate = today();
   let dayTimer;
 
@@ -628,10 +657,10 @@
     return null;
   }
 
-  function loadEntries(){
-    let raw = localStorage.getItem(STORAGE_KEY);
+  function loadEntries(sourceTracker){
+    let raw = localStorage.getItem(sourceTracker.storage);
     if (!raw){
-      for (const key of LEGACY_KEYS){
+      for (const key of sourceTracker.legacy){
         raw = localStorage.getItem(key);
         if (raw) break;
       }
@@ -653,12 +682,12 @@
   }
 
   function saveEntries(){
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(state.entries));
-    const keys = Object.keys(state.entries).sort();
+    localStorage.setItem(tracker.storage,JSON.stringify(tracker.entries));
+    const keys = Object.keys(tracker.entries).sort();
     if (keys.length){
-      localStorage.setItem(META_KEY,JSON.stringify({trackStart:keys[0],trackEnd:keys[keys.length-1]}));
+      localStorage.setItem(tracker.storage+':meta',JSON.stringify({trackStart:keys[0],trackEnd:keys[keys.length-1]}));
     }else{
-      localStorage.removeItem(META_KEY);
+      localStorage.removeItem(tracker.storage+':meta');
     }
   }
 
@@ -676,35 +705,44 @@
   }
 
   function statusOf(date){
-    const entry = state.entries[date];
+    const entry = tracker.entries[date];
     if (!entry) return 'open';
     return entry.a === 1 ? 'alcohol' : 'free';
   }
 
   function statusLabel(status){
-    if (status === 'free') return 'Kein Alkohol';
-    if (status === 'alcohol') return 'Alkohol';
+    if (status === 'free') return tracker.free;
+    if (status === 'alcohol') return tracker.name;
     return 'Offen';
   }
 
   function setEntry(date,status,reason=''){
+    if (status === 'alcohol' && tracker === trackers.alcohol && date >= REASON_START && !loadReasons().includes(reason)){
+      feedback('Bitte einen vorhandenen Grund auswählen.');
+      return;
+    }
     const before = calculateCurrentStreak().length;
+    $('milestone').hidden = true;
+    feedback('');
     const wasFree = statusOf(date) === 'free';
     if (status === 'open'){
-      delete state.entries[date];
+      delete tracker.entries[date];
     }else if (status === 'free'){
-      state.entries[date] = {a:0};
+      tracker.entries[date] = {a:0};
     }else{
-      state.entries[date] = {a:1,r:String(reason).trim().slice(0,MAX_REASON_LENGTH)};
+      tracker.entries[date] = {a:1,r:String(reason).trim().slice(0,MAX_REASON_LENGTH)};
     }
     saveEntries();
-    render();
-    if (date === today() && status === 'free' && !wasFree && localStorage.getItem(MILESTONE_SETTING_KEY) !== 'false'){
+    if (tracker === trackers.alcohol) $('reasonWrap').hidden = true;
+    if (page === 'edit') showPage('tracker');
+    else render();
+    if (date === today() && status === 'free' && !wasFree && localStorage.getItem(tracker.prefix+':milestones-enabled') !== 'false'){
       const after = calculateCurrentStreak().length;
       if (after > before && MILESTONES[after]){
-        $('milestoneTitle').textContent = `${after} Tage alkoholfrei!`;
-        $('milestoneText').textContent = MILESTONES[after];
-        $('milestoneDialog').showModal();
+        const alcohol = tracker === trackers.alcohol;
+        $('milestoneTitle').textContent = after + ' Tage ' + (alcohol ? 'alkoholfrei' : 'softdrinkfrei');
+        $('milestoneText').textContent = alcohol ? MILESTONES[after] : 'Du hast deine Serie dokumentiert.';
+        $('milestone').hidden = false;
       }
     }
   }
@@ -724,7 +762,7 @@
   }
 
   function calculateBestStreak(){
-    const keys = Object.keys(state.entries).sort();
+    const keys = Object.keys(tracker.entries).sort();
     if (!keys.length) return {length:0,start:null,end:null};
 
     let best = {length:0,start:null,end:null};
@@ -752,7 +790,7 @@
 
   function renderHeaderAndToday(){
     const key = today();
-    $('headerDate').textContent = new Intl.DateTimeFormat('de-DE',{
+    if (page !== 'settings') $('headerDate').textContent = new Intl.DateTimeFormat('de-DE',{
       weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'
     }).format(parseIso(key));
     const status = statusOf(key);
@@ -794,7 +832,7 @@
         <span class="day-number">${date.getDate()}</span>
         <span class="day-symbol">${status==='free'?'✓':status==='alcohol'?'×':'?'}</span>
       `;
-      button.addEventListener('click',()=>openEditDialog(cursor));
+      button.addEventListener('click',()=>editDay(cursor));
       grid.appendChild(button);
     }
   }
@@ -802,7 +840,7 @@
   function renderMonthlyChart(year){
     const months = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
     const counts = Array(12).fill(0);
-    for (const [date, entry] of Object.entries(state.entries)){
+    for (const [date, entry] of Object.entries(tracker.entries)){
       const month = Number(date.slice(5,7));
       if (date.startsWith(year+'-') && entry.a === 0 && month >= 1 && month <= 12){
         counts[month-1]++;
@@ -823,7 +861,7 @@
 
   function loadAnnualGoals(){
     try{
-      const goals = JSON.parse(localStorage.getItem(ANNUAL_GOALS_KEY));
+      const goals = JSON.parse(localStorage.getItem(tracker.prefix+':annual-goals'));
       return Object.fromEntries(Object.entries(goals ?? {}).filter(([year, goal])=>
         /^\d{4}$/.test(year) && Number.isInteger(goal) && goal>=0 && goal<=100
       ));
@@ -833,7 +871,7 @@
   }
 
   function getAvailableYears(){
-    const years = new Set(Object.keys(state.entries).map(date=>date.slice(0,4)));
+    const years = new Set(Object.keys(tracker.entries).map(date=>date.slice(0,4)));
     Object.keys(loadAnnualGoals()).forEach(year=>years.add(year));
     const currentYear = today().slice(0,4);
     years.add(currentYear);
@@ -860,11 +898,11 @@
 
   function renderStatistics(){
     const selected = $('statsPeriodSelect').value || 'all';
-    const dates = Object.keys(state.entries)
+    const dates = Object.keys(tracker.entries)
       .filter(date=>selected==='all' || date.startsWith(selected+'-'));
 
     const recorded = dates.length;
-    const alcohol = dates.filter(date=>state.entries[date].a===1).length;
+    const alcohol = dates.filter(date=>tracker.entries[date].a===1).length;
     const free = recorded-alcohol;
     const rate = recorded ? Math.round(free/recorded*100) : 0;
 
@@ -905,8 +943,11 @@
     const date = today();
     const year = date.slice(0,4);
     const yearChanged = renderedDate.slice(0,4) !== year;
+    if (date !== renderedDate) $('reasonWrap').hidden = true;
     renderedDate = date;
     renderHeaderAndToday();
+    renderQuickCards();
+    if (page === 'home' || (page === 'settings' && returnPage === 'home')) return;
     renderSeries();
     renderCalendar();
     renderMonthlyChart(year);
@@ -915,36 +956,151 @@
 
   function refreshCalendarDate(){
     clearTimeout(dayTimer);
-    if (renderedDate !== today()) render();
+    if (renderedDate !== today()){
+      resumeReason = false;
+      render();
+    }
     const midnight = new Date();
     midnight.setHours(24,0,0,0);
     dayTimer = setTimeout(refreshCalendarDate,Math.max(0,midnight.getTime()-Date.now())+100);
   }
 
-  function openEditDialog(date){
-    state.selectedDate = date;
-    $('editDialogDate').textContent = formatLongDate(date);
+  function feedback(message){
+    $('feedback').textContent = message;
+  }
+
+  function renderQuickCards(){
+    for (const [key,source] of Object.entries(trackers)){
+      const entry = source.entries[today()];
+      $(key+'Status').textContent = entry ? (entry.a ? 'Ja' : 'Nein') : 'Offen';
+      const buttons = document.querySelectorAll('[data-track="'+key+'"]');
+      for (const button of buttons){
+        const selected = entry && entry.a === Number(button.dataset.answer === 'alcohol');
+        button.setAttribute('aria-pressed',String(!!selected));
+      }
+    }
+  }
+
+  function showPage(next){
+    const settings = next === 'settings';
+    const home = next === 'home';
+    const editing = next === 'edit';
+    page = next;
+    $('homePage').hidden = !home;
+    $('trackerPage').hidden = settings || home;
+    $('historyPage').hidden = editing;
+    $('editPage').hidden = !editing;
+    $('trackerToday').hidden = editing;
+    $('settingsPage').hidden = !settings;
+    $('mark').hidden = !(home || settings);
+    $('mark').textContent = home || (settings && returnPage === 'home') ? '📅' : tracker.icon;
+    $('settingsButton').hidden = settings;
+    $('settingsBack').setAttribute('aria-label',returnPage === 'home' ? 'Zurück zur Startseite' : 'Zurück zu '+tracker.name);
+    $('settingsBack').hidden = !settings;
+    $('trackerBack').hidden = home || settings;
+    $('milestone').hidden = true;
     $('reasonWrap').hidden = true;
-    $('reasonInput').value = state.entries[date]?.r || '';
-    $('editDialog').showModal();
+    $('confirmArea').hidden = true;
+    pendingAction = null;
+    feedback('');
+    const alcohol = tracker === trackers.alcohol;
+    $('reasonSettings').hidden = returnPage !== 'home' && !alcohol;
+    $('trackerSettings').hidden = returnPage === 'home';
+    $('fallbackLink').hidden = returnPage !== 'home';
+    $('trackerName').textContent = tracker.name;
+    $('trackerToday').setAttribute('aria-label',tracker.name+' heute');
+    $('freeButton').textContent = $('editFree').textContent = $('legendFree').textContent = tracker.free;
+    $('alcoholButton').textContent = $('editYes').textContent = $('legendYes').textContent = tracker.name;
+    $('chartLabel').textContent = tracker.chart;
+    $('statWith').textContent = 'mit '+tracker.name;
+    $('statWithout').textContent = 'Ohne '+tracker.name;
+    $('annualGoalInput').setAttribute('aria-label','Jahresziel: '+tracker.chart+' in Prozent');
+    $('milestoneHint').textContent = '5, 10, 21, 30, 50 und 100 Tage.' + (alcohol ? ' Allgemeine Hinweise, keine individuelle Gesundheitsprognose.' : '');
+    $('resetButton').textContent = tracker.name+'-Einträge und Jahresziele löschen';
+    if (settings){
+      $('newReason').value = '';
+      $('headerDate').textContent = 'Einstellungen';
+      $('trackerSettings').querySelector('h3').textContent = 'Statistiken · '+tracker.name;
+      $('milestoneEnabled').checked = localStorage.getItem(tracker.prefix+':milestones-enabled') !== 'false';
+      renderReasons();
+      if (returnPage !== 'home') $('statsPeriodSelect').value = today().slice(0,4);
+    }
+    render();
+    window.scrollTo(0,0);
   }
 
-  function showReasonEditor(){
+  function editDay(date){
+    selectedDate = date;
+    showPage('edit');
+    $('editDate').textContent = formatLongDate(date);
+    $('editStatus').textContent = [statusLabel(statusOf(date)),tracker.entries[date]?.r].filter(Boolean).join(' · ');
+    if (tracker === trackers.alcohol && statusOf(date)==='alcohol') showReasons(date);
+  }
+
+  function loadReasons(){
+    try{
+      const list = JSON.parse(localStorage.getItem(REASONS_KEY));
+      return Array.isArray(list) ? list.filter(value=>typeof value==='string' && value.trim()) : [];
+    }catch{
+      return [];
+    }
+  }
+
+  function renderReasons(){
+    const list = $('reasonList');
+    list.replaceChildren();
+    for (const reason of loadReasons()){
+      const row = document.createElement('div');
+      row.className = 'reason-row';
+      const name = document.createElement('span');
+      name.textContent = reason;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'small-button';
+      remove.textContent = 'Entfernen';
+      remove.setAttribute('aria-label',reason+' entfernen');
+      remove.onclick = ()=>{
+        localStorage.setItem(REASONS_KEY,JSON.stringify(loadReasons().filter(value=>value!==reason)));
+        renderReasons();
+      };
+      row.append(name,remove);
+      list.append(row);
+    }
+    if (!list.childElementCount) list.textContent = 'Noch keine Gründe hinterlegt.';
+  }
+
+  function showReasons(date){
+    reasonDate = date;
+    const required = date >= REASON_START;
+    const reasons = loadReasons();
+    const previous = tracker.entries[date]?.r || '';
+    const select = $('reasonSelect');
+    select.replaceChildren(new Option('Bitte auswählen …',''));
+    for (const reason of reasons) select.add(new Option(reason,reason));
+    select.value = reasons.includes(previous) ? previous : '';
+    select.required = required;
+    select.hidden = !reasons.length;
+    $('reasonLabel').textContent = required ? 'Grund (Pflichtfeld)' : 'Grund (optional)';
+    $('reasonNote').textContent = reasons.length ? '' : 'In den Einstellungen kannst du Gründe hinzufügen.';
+    $('manageReasons').textContent = reasons.length ? 'Gründe verwalten' : 'Grund hinzufügen';
+    $('legacyNote').hidden = required;
+    $('reasonInput').value = previous;
+    const host = page === 'edit' ? 'editReason' : page === 'home' ? 'homeReason' : 'trackerReason';
+    $(host).append($('reasonWrap'));
     $('reasonWrap').hidden = false;
-    setTimeout(()=>$('reasonInput').focus(),0);
+    feedback('');
   }
 
-  function closeDialog(id){
-    const dialog = $(id);
-    if (dialog.open) dialog.close();
+  function answer(date,status){
+    if (status === 'alcohol' && tracker === trackers.alcohol) showReasons(date);
+    else setEntry(date,status);
   }
 
-  function toast(message){
-    const element = $('toast');
-    element.textContent = message;
-    element.classList.add('show');
-    clearTimeout(toast.timer);
-    toast.timer = setTimeout(()=>element.classList.remove('show'),1600);
+  function ask(message,action){
+    pendingAction = action;
+    $('confirmText').textContent = message;
+    $('confirmArea').hidden = false;
+    $('confirmArea').scrollIntoView({block:'nearest'});
   }
 
   function csvCell(value){
@@ -952,31 +1108,50 @@
   }
 
   function exportCsv(){
-    const dates = Object.keys(state.entries).sort();
+    const dates = Object.keys(tracker.entries).sort();
     if (!dates.length){
-      toast('Keine Daten zum Exportieren');
+      feedback('Keine Daten zum Exportieren');
       return;
     }
-    const rows = [['Datum','Alkohol','Anlass']];
+    const alcohol = tracker === trackers.alcohol;
+    const rows = [alcohol ? ['Datum','Alkohol','Anlass'] : ['Datum','Softdrinks']];
     dates.forEach(date=>{
-      const entry = state.entries[date];
-      rows.push([date,entry.a===1?'Ja':'Nein',entry.a===1?(entry.r||''):'']);
+      const entry = tracker.entries[date];
+      const row = [date,entry.a===1?'Ja':'Nein'];
+      if (alcohol) row.push(entry.a===1?(entry.r||''):'');
+      rows.push(row);
     });
     const csv = '\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\n');
     const blob = new Blob([csv],{type:'text/csv;charset=utf-8'});
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `alkohol-tracker-${today()}.csv`;
+    link.download = `${tracker.name.toLowerCase()}-tracker-${today()}.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    toast('CSV exportiert');
+    feedback('CSV exportiert');
   }
 
   function detectDelimiter(line){
     return (line.match(/;/g)||[]).length >= (line.match(/,/g)||[]).length ? ';' : ',';
+  }
+
+  function csvRecords(text){
+    const records = [];
+    let start = 0;
+    let quoted = false;
+    for (let i=0;i<text.length;i++){
+      if (text[i]==='"') quoted = !quoted;
+      if (text[i]==='\n' && !quoted){
+        records.push(text.slice(start,i));
+        start = i+1;
+      }
+    }
+    if (quoted) throw new Error('Unvollständiges CSV-Feld');
+    records.push(text.slice(start));
+    return records.filter(line=>line.trim());
   }
 
   function parseCsvLine(line,delimiter){
@@ -1005,17 +1180,22 @@
 
   async function importCsv(file){
     try{
+      $('cancelAction').click();
+      const target = tracker;
       const text = await file.text();
-      const lines = text.replace(/^\ufeff/,'').split(/\r?\n/).filter(line=>line.trim());
+      if (tracker !== target || page !== 'settings') return;
+      const lines = csvRecords(text.replace(/^\ufeff/,''));
       if (lines.length<2) throw new Error('CSV enthält keine Daten');
 
       const delimiter = detectDelimiter(lines[0]);
       const header = parseCsvLine(lines[0],delimiter).map(value=>value.toLowerCase());
       const dateIndex = header.findIndex(value=>value.includes('datum'));
-      const alcoholIndex = header.findIndex(value=>value==='alkohol' || value.includes('status'));
+      const alcohol = tracker === trackers.alcohol;
+      const column = tracker.name.toLowerCase();
+      const statusIndex = header.findIndex(value=>value===column || (alcohol && value.includes('status')));
       const reasonIndex = header.findIndex(value=>value.includes('anlass') || value.includes('grund') || value.includes('notiz'));
 
-      if (dateIndex<0 || alcoholIndex<0) throw new Error('Spalten Datum und Alkohol fehlen');
+      if (dateIndex<0 || statusIndex<0) throw new Error('Spalten Datum und '+tracker.name+' fehlen');
 
       const imported = {};
       let count=0;
@@ -1023,71 +1203,106 @@
       for (let i=1;i<lines.length;i++){
         const columns = parseCsvLine(lines[i],delimiter);
         const date = String(columns[dateIndex]||'').trim();
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || iso(parseIso(date))!==date) continue;
 
-        const value = String(columns[alcoholIndex]||'').trim().toLowerCase();
-        if (['ja','1','true','alkohol','yes'].includes(value)){
-          imported[date] = {a:1,r:String(reasonIndex>=0?columns[reasonIndex]||'':'').slice(0,MAX_REASON_LENGTH)};
+        const value = String(columns[statusIndex]||'').trim().toLowerCase();
+        if (['ja','1','true',column,'yes'].includes(value)){
+          const reason = String(reasonIndex>=0?columns[reasonIndex]||'':'').slice(0,MAX_REASON_LENGTH);
+          if (alcohol && date>=REASON_START && !reason.trim()) throw new Error(formatShortDate(date)+' – Grund fehlt.');
+          imported[date] = alcohol ? {a:1,r:reason} : {a:1,r:''};
           count++;
-        }else if (['nein','0','false','kein alkohol','alkoholfrei','no'].includes(value)){
+        }else if (['nein','0','false',tracker.free.toLowerCase(),alcohol?'alkoholfrei':'softdrinkfrei','no'].includes(value)){
           imported[date] = {a:0};
           count++;
         }
       }
 
       if (!count) throw new Error('Keine gültigen Einträge gefunden');
-      if (!confirm(`${count} Einträge importieren? Einträge mit gleichem Datum werden aktualisiert.`)) return;
-
-      state.entries = {...state.entries,...imported};
-      saveEntries();
-      render();
-      toast(`${count} Einträge importiert`);
+      ask(tracker.name+' · '+count+' Einträge importieren? Gleiche Daten werden überschrieben.',()=>{
+        tracker.entries = {...tracker.entries,...imported};
+        saveEntries();
+        render();
+        feedback(count+' Einträge importiert');
+      });
     }catch(error){
-      alert(`Import fehlgeschlagen: ${error.message}`);
+      feedback('Import fehlgeschlagen: '+error.message);
+      $('feedback').scrollIntoView({block:'nearest'});
     }finally{
       $('importFile').value='';
     }
   }
 
-  $('freeButton').addEventListener('click',()=>{
-    setEntry(today(),'free');
-    toast('Kein Alkohol gespeichert');
+  document.querySelectorAll('[data-track]').forEach(button=>{
+    button.onclick = ()=>{
+      refreshCalendarDate();
+      tracker = trackers[button.dataset.track];
+      answer(today(),button.dataset.answer);
+    };
+  });
+  document.querySelectorAll('[data-page]').forEach(button=>{
+    button.onclick = ()=>{
+      tracker = trackers[button.dataset.page];
+      showPage('tracker');
+    };
   });
 
-  $('alcoholButton').addEventListener('click',()=>{
-    openEditDialog(today());
-    showReasonEditor();
-  });
-
-  $('settingsButton').addEventListener('click',()=>{
+  $('trackerBack').onclick = ()=>showPage('home');
+  $('settingsButton').onclick = ()=>{
     refreshCalendarDate();
-    renderStatsOptions(today().slice(0,4));
-    $('settingsDialog').showModal();
-  });
-
-  $('dialogFreeButton').addEventListener('click',()=>{
-    setEntry(state.selectedDate,'free');
-    closeDialog('editDialog');
-    toast('Kein Alkohol gespeichert');
-  });
-
-  $('dialogAlcoholButton').addEventListener('click',showReasonEditor);
-
-  $('dialogOpenButton').addEventListener('click',()=>{
-    setEntry(state.selectedDate,'open');
-    closeDialog('editDialog');
-    toast('Tag auf Offen gesetzt');
-  });
-
-  $('reasonCancelButton').addEventListener('click',()=>{
-    $('reasonWrap').hidden=true;
-  });
-
-  $('reasonSaveButton').addEventListener('click',()=>{
-    setEntry(state.selectedDate,'alcohol',$('reasonInput').value);
-    closeDialog('editDialog');
-    toast('Alkohol gespeichert');
-  });
+    returnPage = page;
+    resumeReason = !$('reasonWrap').hidden;
+    reasonDraft = $('reasonInput').value;
+    showPage('settings');
+  };
+  $('settingsBack').onclick = ()=>{
+    refreshCalendarDate();
+    if (returnPage === 'edit') editDay(selectedDate);
+    else showPage(returnPage);
+    if (resumeReason && (returnPage === 'edit' || reasonDate === today())){
+      tracker = trackers.alcohol;
+      showReasons(reasonDate);
+      $('reasonInput').value = reasonDraft;
+    }
+  };
+  $('reasonForm').onsubmit = event=>{
+    event.preventDefault();
+    const reason = $('newReason').value.trim();
+    const reasons = loadReasons();
+    if (!reason || reasons.some(item=>item.toLowerCase()===reason.toLowerCase())){
+      feedback('Bitte einen neuen Grund eingeben.');
+      return;
+    }
+    localStorage.setItem(REASONS_KEY,JSON.stringify([...reasons,reason]));
+    $('newReason').value = '';
+    feedback('');
+    renderReasons();
+  };
+  $('manageReasons').onclick = ()=>{
+    tracker = trackers.alcohol;
+    $('settingsButton').click();
+    $('newReason').focus();
+  };
+  $('reasonCancelButton').onclick = ()=>$('reasonWrap').hidden = true;
+  $('reasonSelect').onchange = event=>{
+    const reason = event.target.value;
+    if (reason){
+      tracker = trackers.alcohol;
+      setEntry(reasonDate,'alcohol',reason);
+    }
+  };
+  $('reasonSaveButton').onclick = ()=>{
+    if (reasonDate < REASON_START){
+      tracker = trackers.alcohol;
+      setEntry(reasonDate,'alcohol',$('reasonInput').value);
+    }
+  };
+  $('freeButton').onclick = ()=>answer(today(),'free');
+  $('alcoholButton').onclick = ()=>answer(today(),'alcohol');
+  $('editFree').onclick = ()=>answer(selectedDate,'free');
+  $('editYes').onclick = ()=>answer(selectedDate,'alcohol');
+  $('editOpen').onclick = ()=>answer(selectedDate,'open');
+  $('cancelEdit').onclick = ()=>showPage('tracker');
+  $('milestoneOk').onclick = ()=>$('milestone').hidden = true;
 
   $('statsPeriodSelect').addEventListener('change',renderStatistics);
   function saveAnnualGoal(){
@@ -1101,46 +1316,39 @@
     const goal = $('annualGoalInput').valueAsNumber;
     if (goals[year] === goal) return;
     goals[year] = goal;
-    localStorage.setItem(ANNUAL_GOALS_KEY,JSON.stringify(goals));
+    localStorage.setItem(tracker.prefix+':annual-goals',JSON.stringify(goals));
     const daysInYear = new Date(Number(year),1,29).getMonth() === 1 ? 366 : 365;
     renderAnnualBudget(goal,daysInYear,Number($('statAlcohol').textContent));
   }
   $('annualGoalInput').addEventListener('input',saveAnnualGoal);
   $('annualGoalInput').addEventListener('click',saveAnnualGoal);
-  $('milestoneEnabled').checked = localStorage.getItem(MILESTONE_SETTING_KEY) !== 'false';
-  $('milestoneEnabled').addEventListener('change',()=>localStorage.setItem(MILESTONE_SETTING_KEY,String($('milestoneEnabled').checked)));
-  $('milestoneOk').addEventListener('click',()=>closeDialog('milestoneDialog'));
+  $('milestoneEnabled').addEventListener('change',()=>localStorage.setItem(tracker.prefix+':milestones-enabled',String($('milestoneEnabled').checked)));
   $('exportCsvButton').addEventListener('click',exportCsv);
   $('importFile').addEventListener('change',event=>{
     const file = event.target.files?.[0];
     if (file) importCsv(file);
   });
 
-  $('resetButton').addEventListener('click',()=>{
-    if (!confirm('Wirklich alle lokal gespeicherten Daten löschen?')) return;
-    if (!confirm('Letzte Bestätigung: Alle Einträge und Jahresziele werden unwiderruflich gelöscht.')) return;
-    state.entries={};
-    localStorage.removeItem(ANNUAL_GOALS_KEY);
-    saveEntries();
-    render();
-    closeDialog('settingsDialog');
-    toast('Alle Daten gelöscht');
-  });
-
-  document.querySelectorAll('[data-close]').forEach(button=>{
-    button.addEventListener('click',()=>closeDialog(button.dataset.close));
-  });
-
-  document.querySelectorAll('dialog').forEach(dialog=>{
-    dialog.addEventListener('click',event=>{
-      if (event.target !== dialog) return;
-      const rect=dialog.getBoundingClientRect();
-      const inside=event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom;
-      if (!inside) dialog.close();
+  $('cancelAction').onclick = ()=>{
+    pendingAction = null;
+    $('confirmArea').hidden = true;
+  };
+  $('confirmAction').onclick = ()=>{
+    const action = pendingAction;
+    $('cancelAction').click();
+    if (action) action();
+  };
+  $('resetButton').onclick = ()=>{
+    ask('Alle Einträge und Jahresziele für '+tracker.name+' unwiderruflich löschen?',()=>{
+      tracker.entries = {};
+      localStorage.removeItem(tracker.prefix+':annual-goals');
+      saveEntries();
+      render();
+      feedback(tracker.name+'-Daten gelöscht');
     });
-  });
+  };
 
-  render();
+  showPage('home');
   refreshCalendarDate();
   window.addEventListener('pageshow',refreshCalendarDate);
   document.addEventListener('visibilitychange',()=>{
