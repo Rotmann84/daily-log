@@ -278,17 +278,17 @@
     .day-number{font-size:19px;font-weight:900;line-height:1.1}
     .day-symbol{font-size:12px;font-weight:900;line-height:1}
 
-    .drink-heading,.reason-row,.reason-form,.edit-heading{
+    .drink-heading,.reason-row,.reason-form{
       display:flex;align-items:center;justify-content:space-between;gap:10px;
     }
-    .drink-heading h2,.edit-heading h2{margin:0;font-size:19px}
+    .drink-heading h2{margin:0;font-size:19px}
     .drink-heading{margin-bottom:14px}
     .drink-heading strong{font-size:14px}
     .quick-card + .quick-card{margin-top:14px}
     .action-grid button[aria-pressed="false"]{background:var(--panel);color:var(--text);border-color:var(--line)}
     .tracker-link{margin-top:12px;width:100%;display:flex;align-items:center;justify-content:space-between}
     .tracker-link span{font-size:21px;line-height:1}
-    .reason-wrap,.reason-form,.edit-heading,#confirmArea{margin-top:12px}
+    .reason-wrap,.reason-form,#confirmArea{margin-top:12px}
     .reason-wrap select,.reason-wrap button{margin-top:6px}
     #editStatus{overflow-wrap:anywhere;white-space:pre-line}
     #trackerName{margin-bottom:3px}
@@ -299,8 +299,7 @@
     .reason-row button{flex:none}
     .reason-row span{min-width:0}
     .reason-wrap select,.reason-form input,textarea{font-size:16px}
-    .edit-heading{margin:0 0 12px}
-    .edit-heading h2{font-size:16px}
+    #editDate{margin:0 0 12px;font-size:16px}
     .notice{background:var(--panel-2);padding:10px;margin:12px 0 0;font-size:14px}
     .notice p{margin:4px 0}
     .settings-section:first-child{border-top:0}
@@ -463,7 +462,7 @@
     </section>
 
     <section class="today-card" id="editPage" hidden>
-      <div class="edit-heading"><h2 id="editDate"></h2><button class="ghost" id="cancelEdit">Zurück</button></div>
+      <h2 id="editDate"></h2>
       <p class="today-status" id="editStatus"></p>
       <div class="action-grid">
         <button class="primary" id="editFree"></button>
@@ -591,7 +590,7 @@
       <button class="small-button" id="milestoneOk">Weiter</button>
     </section>
     <p id="feedback" role="status"></p>
-    <div class="version">Getränke-Tracker v3.0.0</div>
+    <div class="version">Getränke-Tracker v3.0.1</div>
   </main>
 </div>
 
@@ -998,6 +997,7 @@
     $('settingsBack').setAttribute('aria-label',returnPage === 'home' ? 'Zurück zur Startseite' : 'Zurück zu '+tracker.name);
     $('settingsBack').hidden = !settings;
     $('trackerBack').hidden = home || settings;
+    $('trackerBack').setAttribute('aria-label',editing ? 'Zurück zum Kalender' : 'Zurück zur Startseite');
     $('milestone').hidden = true;
     $('reasonWrap').hidden = true;
     $('confirmArea').hidden = true;
@@ -1246,7 +1246,7 @@
     };
   });
 
-  $('trackerBack').onclick = ()=>showPage('home');
+  $('trackerBack').onclick = ()=>showPage(page === 'edit' ? 'tracker' : 'home');
   $('settingsButton').onclick = ()=>{
     refreshCalendarDate();
     returnPage = page;
@@ -1301,7 +1301,6 @@
   $('editFree').onclick = ()=>answer(selectedDate,'free');
   $('editYes').onclick = ()=>answer(selectedDate,'alcohol');
   $('editOpen').onclick = ()=>answer(selectedDate,'open');
-  $('cancelEdit').onclick = ()=>showPage('tracker');
   $('milestoneOk').onclick = ()=>$('milestone').hidden = true;
 
   $('statsPeriodSelect').addEventListener('change',renderStatistics);
