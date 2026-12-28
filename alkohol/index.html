@@ -296,9 +296,12 @@
     #settingsPage .settings-section h3{overflow-wrap:anywhere}
     .reason-form input{flex:1;min-width:0}
     .reason-row{border-bottom:1px solid var(--line);padding:5px 0;overflow-wrap:anywhere}
-    .reason-row button{flex:none}
-    .reason-row span{min-width:0}
-    .reason-wrap select,.reason-form input,textarea{font-size:16px}
+    .reason-row button{display:grid;place-items:center;flex:0 0 44px;padding:0;color:var(--accent-2)}
+    .reason-row button[type="button"]{color:var(--danger)}
+    .reason-row svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .reason-row span{min-width:0;flex:1}
+    .reason-row input{min-width:0;flex:1;padding-inline:8px}
+    .reason-wrap select,.reason-form input,.reason-row input,textarea{font-size:16px}
     #editDate{margin:0 0 12px;font-size:16px}
     .notice{background:var(--panel-2);padding:10px;margin:12px 0 0;font-size:14px}
     .notice p{margin:4px 0}
@@ -515,6 +518,18 @@
           <button class="secondary">Hinzufügen</button>
         </form>
         <div id="reasonList"></div>
+        <template id="reasonRow">
+          <form class="reason-row">
+            <span></span>
+            <input hidden disabled required maxlength="500" aria-label="Bezeichnung des Grundes">
+            <button type="submit" class="small-button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1Z M14 6l4 4"/></svg>
+            </button>
+            <button type="button" class="small-button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
+            </button>
+          </form>
+        </template>
         <p class="tiny" id="fallbackLink"><a href="./v2.2.2.html">Bisherigen Alkohol-Tracker öffnen (v2.2.2)</a></p>
       </section>
       <div id="trackerSettings">
@@ -577,7 +592,6 @@
       <label id="reasonLabel" for="reasonSelect">Grund auswählen</label>
       <select id="reasonSelect"></select>
       <p class="tiny" id="reasonNote"></p>
-      <button class="secondary" id="manageReasons">Gründe verwalten</button>
       <div id="legacyNote" hidden>
         <label for="reasonInput">Anlass oder Notiz (optional)</label>
         <textarea id="reasonInput" maxlength="500"></textarea>
@@ -590,7 +604,7 @@
       <button class="small-button" id="milestoneOk">Weiter</button>
     </section>
     <p id="feedback" role="status"></p>
-    <div class="version">Getränke-Tracker v3.0.2</div>
+    <div class="version">Getränke-Tracker v3.1.0</div>
   </main>
 </div>
 
@@ -1046,26 +1060,72 @@
     }
   }
 
+  function validateReason(input,reasons,original){
+    const reason = input.value.trim();
+    const duplicate = reasons.some(item=>item!==original && item.toLowerCase()===reason.toLowerCase());
+    input.setCustomValidity(!reason ? 'Bitte einen Grund eingeben.' : duplicate ? 'Dieser Grund ist bereits vorhanden.' : '');
+    return input.reportValidity() ? reason : '';
+  }
+
+  function createReasonRow(reason){
+    const row = $('reasonRow').content.firstElementChild.cloneNode(true);
+    const name = row.querySelector('span');
+    const input = row.querySelector('input');
+    const [edit,remove] = row.querySelectorAll('button');
+    name.textContent = reason;
+    function finishEdit(value){
+      const replacement = createReasonRow(value);
+      row.replaceWith(replacement);
+      replacement.querySelector('button').focus();
+    }
+    edit.setAttribute('aria-label',reason+' bearbeiten');
+    remove.setAttribute('aria-label',reason+' löschen');
+    row.onsubmit = event=>{
+      event.preventDefault();
+      if (input.hidden){
+        name.hidden = true;
+        input.hidden = false;
+        input.disabled = false;
+        input.value = reason;
+        edit.setAttribute('aria-label','Änderung speichern');
+        remove.setAttribute('aria-label','Bearbeitung abbrechen');
+        edit.querySelector('path').setAttribute('d','M4 12l5 5L20 6');
+        remove.querySelector('path').setAttribute('d','M6 6l12 12M18 6 6 18');
+        input.focus();
+        input.select();
+        return;
+      }
+      const reasons = loadReasons();
+      const updated = validateReason(input,reasons,reason);
+      if (!updated) return;
+      const index = reasons.indexOf(reason);
+      if (index < 0){
+        renderReasons();
+        return;
+      }
+      reasons[index] = updated;
+      localStorage.setItem(REASONS_KEY,JSON.stringify(reasons));
+      finishEdit(updated);
+    };
+    input.oninput = ()=>input.setCustomValidity('');
+    input.onkeydown = event=>{
+      if (event.key === 'Escape') remove.click();
+    };
+    remove.onclick = ()=>{
+      if (!input.hidden){
+        finishEdit(reason);
+        return;
+      }
+      localStorage.setItem(REASONS_KEY,JSON.stringify(loadReasons().filter(value=>value!==reason)));
+      row.remove();
+      if (!$('reasonList').childElementCount) renderReasons();
+    };
+    return row;
+  }
+
   function renderReasons(){
     const list = $('reasonList');
-    list.replaceChildren();
-    for (const reason of loadReasons()){
-      const row = document.createElement('div');
-      row.className = 'reason-row';
-      const name = document.createElement('span');
-      name.textContent = reason;
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'small-button';
-      remove.textContent = 'Entfernen';
-      remove.setAttribute('aria-label',reason+' entfernen');
-      remove.onclick = ()=>{
-        localStorage.setItem(REASONS_KEY,JSON.stringify(loadReasons().filter(value=>value!==reason)));
-        renderReasons();
-      };
-      row.append(name,remove);
-      list.append(row);
-    }
+    list.replaceChildren(...loadReasons().map(createReasonRow));
     if (!list.childElementCount) list.textContent = 'Noch keine Gründe hinterlegt.';
   }
 
@@ -1082,8 +1142,6 @@
     select.hidden = !reasons.length;
     $('reasonLabel').textContent = required ? 'Grund (Pflichtfeld)' : 'Grund (optional)';
     $('reasonNote').textContent = reasons.length ? '' : 'In den Einstellungen der Startseite kannst du Gründe hinzufügen.';
-    $('manageReasons').hidden = page !== 'home';
-    $('manageReasons').textContent = reasons.length ? 'Gründe verwalten' : 'Grund hinzufügen';
     $('legacyNote').hidden = required;
     $('reasonInput').value = previous;
     const host = page === 'edit' ? 'editReason' : page === 'home' ? 'homeReason' : 'trackerReason';
@@ -1267,22 +1325,16 @@
   };
   $('reasonForm').onsubmit = event=>{
     event.preventDefault();
-    const reason = $('newReason').value.trim();
     const reasons = loadReasons();
-    if (!reason || reasons.some(item=>item.toLowerCase()===reason.toLowerCase())){
-      feedback('Bitte einen neuen Grund eingeben.');
-      return;
-    }
+    const reason = validateReason($('newReason'),reasons);
+    if (!reason) return;
     localStorage.setItem(REASONS_KEY,JSON.stringify([...reasons,reason]));
     $('newReason').value = '';
     feedback('');
-    renderReasons();
+    if (!$('reasonList').childElementCount) $('reasonList').replaceChildren();
+    $('reasonList').append(createReasonRow(reason));
   };
-  $('manageReasons').onclick = ()=>{
-    tracker = trackers.alcohol;
-    $('settingsButton').click();
-    $('newReason').focus();
-  };
+  $('newReason').oninput = ()=>$('newReason').setCustomValidity('');
   $('reasonCancelButton').onclick = ()=>$('reasonWrap').hidden = true;
   $('reasonSelect').onchange = event=>{
     const reason = event.target.value;
