@@ -1,5 +1,8 @@
 # Versionshistorie
 
+## v3.2.1
+- Das Plus und die Jahresauswahl haben in beiden Statistiken dieselbe Feld- und Schriftgröße.
+
 ## v3.2.0
 - Das Plus am Zeitraum schaltet das nächste Kalenderjahr einmal pro Jahr für beide Tracker frei. Beim Öffnen und am Jahreswechsel ist das aktuelle Jahr ausgewählt.
 - Maximalquote und Jahresbudget verwenden dieselbe Kalenderberechnung für 365 und 366 Tage.
