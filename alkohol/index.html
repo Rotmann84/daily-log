@@ -343,7 +343,10 @@
       min-height:44px;padding:6px 8px;font-size:14px;
     }
     .stats-period-control{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
-    .stats-period-control select{width:auto;min-height:44px;padding:4px 8px}
+    .period-picker{display:flex;gap:6px;align-items:center}
+    .period-picker select{width:auto;min-height:44px;padding:4px 8px}
+    #openNextYear{width:44px;min-height:44px;padding:0;font-size:26px;line-height:1}
+    #openNextYear:disabled{opacity:.45;cursor:default}
     .milestone-toggle{display:flex;align-items:center;gap:8px;min-height:44px}
     .milestone-toggle input{width:auto;margin:0;flex:none}
     .tiny{color:var(--muted);font-size:12px;line-height:1.45;margin:9px 0 0}
@@ -537,7 +540,10 @@
       <h3>Statistiken</h3>
       <div class="stats-period-control">
         <label for="statsPeriodSelect">Zeitraum auswählen</label>
-        <select id="statsPeriodSelect"></select>
+        <div class="period-picker">
+          <select id="statsPeriodSelect"></select>
+          <button type="button" class="secondary" id="openNextYear" aria-label="Nächstes Jahr freischalten">+</button>
+        </div>
       </div>
       <div class="stats-grid">
         <div class="stat-box"><strong id="statRecorded">0</strong><span>Erfasste Tage</span></div>
@@ -604,7 +610,7 @@
       <button class="small-button" id="milestoneOk">Weiter</button>
     </section>
     <p id="feedback" role="status"></p>
-    <div class="version">Getränke-Tracker v3.1.0</div>
+    <div class="version">Getränke-Tracker v3.2.0</div>
   </main>
 </div>
 
@@ -624,6 +630,7 @@
     }
   };
   const REASONS_KEY = 'alcohol-tracker:reasons';
+  const OPEN_YEARS_KEY = 'drink-tracker:open-years';
   const REASON_START = '2027-01-01';
   let tracker = trackers.alcohol;
   let page = 'home';
@@ -883,12 +890,25 @@
     }
   }
 
-  function getAvailableYears(){
+  function calendarDays(year){
+    return new Date(Number(year),2,0).getDate() === 29 ? 366 : 365;
+  }
+
+  function loadOpenYears(){
+    try{
+      const saved = JSON.parse(localStorage.getItem(OPEN_YEARS_KEY) || '[]');
+      return new Set(Array.isArray(saved) ? saved.filter(year=>/^\d{4}$/.test(year)) : []);
+    }catch{
+      return new Set();
+    }
+  }
+
+  function getAvailableYears(currentYear){
     const years = new Set(Object.keys(tracker.entries).map(date=>date.slice(0,4)));
     Object.keys(loadAnnualGoals()).forEach(year=>years.add(year));
-    const currentYear = today().slice(0,4);
     years.add(currentYear);
     years.add(String(Number(currentYear)-1));
+    for (const year of loadOpenYears()) years.add(year);
     return [...years].sort((a,b)=>Number(b)-Number(a));
   }
 
@@ -896,8 +916,14 @@
     const select = $('statsPeriodSelect');
     const currentYear = today().slice(0,4);
     const previous = preferredPeriod || select.value || currentYear;
+    const nextYear = String(Number(currentYear)+1);
+    const years = getAvailableYears(currentYear);
+    const plus = $('openNextYear');
+    plus.disabled = years.includes(nextYear);
+    plus.title = plus.disabled ? nextYear+' ist bereits verfügbar' : nextYear+' für beide Tracker freischalten';
+    plus.setAttribute('aria-label',plus.title);
     select.innerHTML = '<option value="all">Gesamt</option>';
-    getAvailableYears().forEach(year=>{
+    years.forEach(year=>{
       const option = document.createElement('option');
       option.value = year;
       option.textContent = year;
@@ -928,7 +954,7 @@
     $('annualGoal').hidden = !isYear;
     if (isYear){
       const year = Number(selected);
-      const daysInYear = new Date(year,1,29).getMonth() === 1 ? 366 : 365;
+      const daysInYear = calendarDays(year);
       const maximum = Math.round((daysInYear-alcohol)/daysInYear*100);
       $('statMaxRate').textContent = `${maximum} %`;
       const goal = loadAnnualGoals()[selected];
@@ -952,7 +978,7 @@
       (remaining < 0 ? ' (überschritten)' : '');
   }
 
-  function render(){
+  function render(preferredPeriod){
     const date = today();
     const year = date.slice(0,4);
     const yearChanged = renderedDate.slice(0,4) !== year;
@@ -964,7 +990,7 @@
     renderSeries();
     renderCalendar();
     renderMonthlyChart(year);
-    renderStatsOptions(yearChanged ? year : undefined);
+    renderStatsOptions(yearChanged ? year : preferredPeriod);
   }
 
   function refreshCalendarDate(){
@@ -1037,9 +1063,8 @@
       $('trackerSettings').querySelector('h3').textContent = 'Statistiken · '+tracker.name;
       $('milestoneEnabled').checked = localStorage.getItem(tracker.prefix+':milestones-enabled') !== 'false';
       if (returnPage === 'home') renderReasons();
-      else $('statsPeriodSelect').value = today().slice(0,4);
     }
-    render();
+    render(settings ? today().slice(0,4) : undefined);
     window.scrollTo(0,0);
   }
 
@@ -1356,6 +1381,29 @@
   $('editOpen').onclick = ()=>answer(selectedDate,'open');
   $('milestoneOk').onclick = ()=>$('milestone').hidden = true;
 
+  $('openNextYear').onclick = ()=>{
+    if (renderedDate !== today()){
+      refreshCalendarDate();
+      return;
+    }
+    const nextYear = String(Number(renderedDate.slice(0,4))+1);
+    const years = loadOpenYears();
+    if (years.has(nextYear)) return;
+    years.add(nextYear);
+    try{
+      localStorage.setItem(OPEN_YEARS_KEY,JSON.stringify([...years]));
+    }catch{
+      feedback('Das Jahr konnte nicht gespeichert werden. Bitte den Gerätespeicher prüfen.');
+      return;
+    }
+    renderStatsOptions();
+    feedback(nextYear+' ist in beiden Trackern verfügbar.');
+  };
+  window.addEventListener('storage',event=>{
+    if (event.key === OPEN_YEARS_KEY && page === 'settings' && returnPage !== 'home'){
+      renderStatsOptions();
+    }
+  });
   $('statsPeriodSelect').addEventListener('change',renderStatistics);
   function saveAnnualGoal(){
     if (renderedDate !== today()){
@@ -1369,7 +1417,7 @@
     if (goals[year] === goal) return;
     goals[year] = goal;
     localStorage.setItem(tracker.prefix+':annual-goals',JSON.stringify(goals));
-    const daysInYear = new Date(Number(year),1,29).getMonth() === 1 ? 366 : 365;
+    const daysInYear = calendarDays(year);
     renderAnnualBudget(goal,daysInYear,Number($('statAlcohol').textContent));
   }
   $('annualGoalInput').addEventListener('input',saveAnnualGoal);
