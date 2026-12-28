@@ -1,5 +1,9 @@
 # Versionshistorie
 
+## v3.2.0
+- Das Plus am Zeitraum schaltet das nächste Kalenderjahr einmal pro Jahr für beide Tracker frei. Beim Öffnen und am Jahreswechsel ist das aktuelle Jahr ausgewählt.
+- Maximalquote und Jahresbudget verwenden dieselbe Kalenderberechnung für 365 und 366 Tage.
+
 ## v3.1.0
 - Gründe lassen sich ausschließlich über das Zahnrad der Startseite verwalten. Der Direktzugang bei „Alkohol – Ja“ entfällt.
 - Stift und Mülleimer ermöglichen das Umbenennen und Löschen einzelner Gründe. Bisherige Einträge behalten ihre ursprüngliche Bezeichnung.
