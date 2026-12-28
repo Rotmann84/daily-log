@@ -1,5 +1,8 @@
 # Versionshistorie
 
+## v3.0.2
+- Gründe für Alkoholkonsum lassen sich nur über die Einstellungen der Startseite verwalten. Im Alkohol-Tracker bleibt die Auswahl vorhandener Gründe verfügbar.
+
 ## v3.0.1
 - Der Zurück-Pfeil in den Tagesdetails führt zum Kalender des jeweiligen Trackers. Der zweite Zurück-Button entfällt.
 
