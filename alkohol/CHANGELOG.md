@@ -1,5 +1,10 @@
 # Versionshistorie
 
+## v3.2.2
+- Die App berechnet Kalender, Serien, Monatsdiagramm und Statistik nur für die sichtbare Ansicht.
+- Beide Tracker verwenden ihre sortierten Datumslisten bis zur nächsten Änderung erneut. Der Kalender nutzt gemeinsame Datumsformatierer.
+- Doppelte und ungenutzte CSS-Regeln entfernt.
+
 ## v3.2.1
 - Das Plus und die Jahresauswahl haben in beiden Statistiken dieselbe Feld- und Schriftgröße.
 
