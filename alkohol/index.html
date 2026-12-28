@@ -590,7 +590,7 @@
       <button class="small-button" id="milestoneOk">Weiter</button>
     </section>
     <p id="feedback" role="status"></p>
-    <div class="version">Getränke-Tracker v3.0.1</div>
+    <div class="version">Getränke-Tracker v3.0.2</div>
   </main>
 </div>
 
@@ -1004,7 +1004,7 @@
     pendingAction = null;
     feedback('');
     const alcohol = tracker === trackers.alcohol;
-    $('reasonSettings').hidden = returnPage !== 'home' && !alcohol;
+    $('reasonSettings').hidden = returnPage !== 'home';
     $('trackerSettings').hidden = returnPage === 'home';
     $('fallbackLink').hidden = returnPage !== 'home';
     $('trackerName').textContent = tracker.name;
@@ -1022,8 +1022,8 @@
       $('headerDate').textContent = 'Einstellungen';
       $('trackerSettings').querySelector('h3').textContent = 'Statistiken · '+tracker.name;
       $('milestoneEnabled').checked = localStorage.getItem(tracker.prefix+':milestones-enabled') !== 'false';
-      renderReasons();
-      if (returnPage !== 'home') $('statsPeriodSelect').value = today().slice(0,4);
+      if (returnPage === 'home') renderReasons();
+      else $('statsPeriodSelect').value = today().slice(0,4);
     }
     render();
     window.scrollTo(0,0);
@@ -1081,7 +1081,8 @@
     select.required = required;
     select.hidden = !reasons.length;
     $('reasonLabel').textContent = required ? 'Grund (Pflichtfeld)' : 'Grund (optional)';
-    $('reasonNote').textContent = reasons.length ? '' : 'In den Einstellungen kannst du Gründe hinzufügen.';
+    $('reasonNote').textContent = reasons.length ? '' : 'In den Einstellungen der Startseite kannst du Gründe hinzufügen.';
+    $('manageReasons').hidden = page !== 'home';
     $('manageReasons').textContent = reasons.length ? 'Gründe verwalten' : 'Grund hinzufügen';
     $('legacyNote').hidden = required;
     $('reasonInput').value = previous;
