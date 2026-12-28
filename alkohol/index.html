@@ -113,13 +113,7 @@
       letter-spacing:.12em;
     }
 
-    h1,h2,h3,p{margin-top:0}
-    .today-card h1{
-      margin:5px 0 8px;
-      font-size:clamp(27px,7vw,38px);
-      line-height:1.05;
-      letter-spacing:-.03em;
-    }
+    h2,h3,p{margin-top:0}
 
     .today-status{
       margin:0 0 16px;
@@ -131,7 +125,7 @@
 
     .action-grid{
       display:grid;
-      grid-template-columns:1fr;
+      grid-template-columns:repeat(2,minmax(0,1fr));
       gap:10px;
     }
 
@@ -225,7 +219,6 @@
     }
 
     .section-head h2{margin:0;font-size:19px}
-    .section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
 
     .legend{
       display:flex;
@@ -268,7 +261,6 @@
     .day-cell.free{background:#dff4e9;border-color:#62b88a}
     .day-cell.alcohol{background:#fae3e3;border-color:#cb7575}
     .day-cell.today{outline:2px solid var(--accent);outline-offset:1px}
-    .day-cell.future{opacity:.35;cursor:default}
     .day-weekday{
       font-size:10px;
       font-weight:800;
@@ -306,10 +298,8 @@
     .notice{background:var(--panel-2);padding:10px;margin:12px 0 0;font-size:14px}
     .notice p{margin:4px 0}
     .settings-section:first-child{border-top:0}
-    .action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    #trackerBack{grid-column:1;grid-row:1}
     .page-header .icon-button{justify-self:end}
-    #trackerBack{justify-self:start}
+    #trackerBack{grid-column:1;grid-row:1;justify-self:start}
     #settingsPage{padding-top:0}
     #reasonNote{overflow-wrap:anywhere}
     #reasonNote:empty{display:none}
@@ -390,10 +380,6 @@
     #feedback{margin:10px 0 0;font-size:14px;font-weight:700;overflow-wrap:anywhere}
     .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 
-    @media(min-width:560px){
-      .action-grid{grid-template-columns:1fr 1fr}
-    }
-
     @media(max-width:559px){
       .app{min-height:100dvh;padding-bottom:var(--safe-bottom)}
       .page-header{min-height:0;padding:max(8px, env(safe-area-inset-top)) 14px 6px}
@@ -411,9 +397,6 @@
       .version{margin-top:12px}
     }
 
-    @media(min-width:390px) and (max-width:559px){
-      .action-grid{grid-template-columns:1fr 1fr}
-    }
   </style>
 </head>
 <body>
@@ -610,7 +593,7 @@
       <button class="small-button" id="milestoneOk">Weiter</button>
     </section>
     <p id="feedback" role="status"></p>
-    <div class="version">Getränke-Tracker v3.2.1</div>
+    <div class="version">Getränke-Tracker v3.2.2</div>
   </main>
 </div>
 
@@ -663,7 +646,7 @@
   };
   const today = () => iso(new Date());
 
-  let selectedDate = today();
+  let selectedDate;
   for (const source of Object.values(trackers)) source.entries = loadEntries(source);
   let renderedDate = today();
   let dayTimer;
@@ -701,9 +684,15 @@
     }
   }
 
+  // ISO-Datumsangaben sind chronologisch sortierbar. saveEntries verwirft die Liste bei Änderungen.
+  function sortedDates(){
+    return tracker.dates ??= Object.keys(tracker.entries).sort();
+  }
+
   function saveEntries(){
+    tracker.dates = null;
     localStorage.setItem(tracker.storage,JSON.stringify(tracker.entries));
-    const keys = Object.keys(tracker.entries).sort();
+    const keys = sortedDates();
     if (keys.length){
       localStorage.setItem(tracker.storage+':meta',JSON.stringify({trackStart:keys[0],trackEnd:keys[keys.length-1]}));
     }else{
@@ -711,17 +700,13 @@
     }
   }
 
-  function formatLongDate(value){
-    return new Intl.DateTimeFormat('de-DE',{
-      weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'
-    }).format(parseIso(value));
-  }
+  const dateFields = {day:'2-digit',month:'2-digit',year:'numeric'};
+  const headerFormat = new Intl.DateTimeFormat('de-DE',{...dateFields,weekday:'short'});
+  const longFormat = new Intl.DateTimeFormat('de-DE',{...dateFields,weekday:'long'});
+  const shortFormat = new Intl.DateTimeFormat('de-DE',{...dateFields,year:'2-digit'});
 
   function formatShortDate(value){
-    if (!value) return '—';
-    return new Intl.DateTimeFormat('de-DE',{
-      day:'2-digit',month:'2-digit',year:'2-digit'
-    }).format(parseIso(value));
+    return value ? shortFormat.format(parseIso(value)) : '—';
   }
 
   function statusOf(date){
@@ -741,7 +726,6 @@
       feedback('Bitte einen vorhandenen Grund auswählen.');
       return;
     }
-    const before = calculateCurrentStreak().length;
     $('milestone').hidden = true;
     feedback('');
     const wasFree = statusOf(date) === 'free';
@@ -758,7 +742,7 @@
     else render();
     if (date === today() && status === 'free' && !wasFree && localStorage.getItem(tracker.prefix+':milestones-enabled') !== 'false'){
       const after = calculateCurrentStreak().length;
-      if (after > before && MILESTONES[after]){
+      if (MILESTONES[after]){
         const alcohol = tracker === trackers.alcohol;
         $('milestoneTitle').textContent = after + ' Tage ' + (alcohol ? 'alkoholfrei' : 'softdrinkfrei');
         $('milestoneText').textContent = alcohol ? MILESTONES[after] : 'Du hast deine Serie dokumentiert.';
@@ -769,8 +753,6 @@
 
   function calculateCurrentStreak(){
     let cursor = today();
-    if (statusOf(cursor) !== 'free') return {length:0,start:null,end:null};
-
     let length = 0;
     let start = cursor;
     while (statusOf(cursor) === 'free'){
@@ -778,42 +760,30 @@
       start = cursor;
       cursor = addDays(cursor,-1);
     }
-    return {length,start,end:today()};
+    return {length,start};
   }
 
   function calculateBestStreak(){
-    const keys = Object.keys(tracker.entries).sort();
-    if (!keys.length) return {length:0,start:null,end:null};
-
     let best = {length:0,start:null,end:null};
-    let current = {length:0,start:null,end:null};
-    let previousDate = null;
-
-    keys.forEach(date=>{
-      const isConsecutive = previousDate && addDays(previousDate,1) === date;
-      if (statusOf(date) === 'free'){
-        if (!isConsecutive || current.length === 0){
-          current = {length:1,start:date,end:date};
-        }else{
-          current.length += 1;
-          current.end = date;
-        }
-        if (current.length > best.length) best = {...current};
-      }else{
-        current = {length:0,start:null,end:null};
+    let current = null;
+    for (const date of sortedDates()){
+      if (statusOf(date) !== 'free'){
+        current = null;
+        continue;
       }
-      previousDate = date;
-    });
-
+      if (current && addDays(current.end,1) === date){
+        current.length++;
+        current.end = date;
+      }else{
+        current = {length:1,start:date,end:date};
+      }
+      if (current.length > best.length) best = {...current};
+    }
     return best;
   }
 
-  function renderHeaderAndToday(){
-    const key = today();
-    if (page !== 'settings') $('headerDate').textContent = new Intl.DateTimeFormat('de-DE',{
-      weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'
-    }).format(parseIso(key));
-    const status = statusOf(key);
+  function renderToday(date){
+    const status = statusOf(date);
     $('todayStatus').textContent = statusLabel(status);
     $('todayStatus').style.color = status === 'free' ? 'var(--success)' : status === 'alcohol' ? 'var(--danger)' : 'var(--text)';
   }
@@ -833,10 +803,9 @@
       : 'Noch keine Serie';
   }
 
-  function renderCalendar(){
+  function renderCalendar(end){
     const grid = $('calendarGrid');
-    grid.innerHTML = '';
-    const end = today();
+    const cells = document.createDocumentFragment();
     const start = addDays(end,-20);
     const weekday = ['So','Mo','Di','Mi','Do','Fr','Sa'];
 
@@ -846,25 +815,25 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = `day-cell ${status}${cursor===end?' today':''}`;
-      button.title = `${formatLongDate(cursor)}: ${statusLabel(status)}`;
+      button.title = `${longFormat.format(date)}: ${statusLabel(status)}`;
       button.innerHTML = `
         <span class="day-weekday">${weekday[date.getDay()]}</span>
         <span class="day-number">${date.getDate()}</span>
         <span class="day-symbol">${status==='free'?'✓':status==='alcohol'?'×':'?'}</span>
       `;
       button.addEventListener('click',()=>editDay(cursor));
-      grid.appendChild(button);
+      cells.appendChild(button);
     }
+    grid.replaceChildren(cells);
   }
 
   function renderMonthlyChart(year){
     const months = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
     const counts = Array(12).fill(0);
-    for (const [date, entry] of Object.entries(tracker.entries)){
+    for (const date of sortedDates()){
+      if (!date.startsWith(year+'-') || tracker.entries[date].a !== 0) continue;
       const month = Number(date.slice(5,7));
-      if (date.startsWith(year+'-') && entry.a === 0 && month >= 1 && month <= 12){
-        counts[month-1]++;
-      }
+      if (month >= 1 && month <= 12) counts[month-1]++;
     }
 
     const baseline = 90;
@@ -903,9 +872,9 @@
     }
   }
 
-  function getAvailableYears(currentYear){
-    const years = new Set(Object.keys(tracker.entries).map(date=>date.slice(0,4)));
-    Object.keys(loadAnnualGoals()).forEach(year=>years.add(year));
+  function getAvailableYears(currentYear,goals){
+    const years = new Set(Object.keys(goals));
+    for (const date of sortedDates()) years.add(date.slice(0,4));
     years.add(currentYear);
     years.add(String(Number(currentYear)-1));
     for (const year of loadOpenYears()) years.add(year);
@@ -917,7 +886,8 @@
     const currentYear = today().slice(0,4);
     const previous = preferredPeriod || select.value || currentYear;
     const nextYear = String(Number(currentYear)+1);
-    const years = getAvailableYears(currentYear);
+    const goals = loadAnnualGoals();
+    const years = getAvailableYears(currentYear,goals);
     const plus = $('openNextYear');
     plus.disabled = years.includes(nextYear);
     plus.title = plus.disabled ? nextYear+' ist bereits verfügbar' : nextYear+' für beide Tracker freischalten';
@@ -929,19 +899,20 @@
       option.textContent = year;
       select.appendChild(option);
     });
-    select.value = [...select.options].some(option=>option.value===previous)
-      ? previous
-      : currentYear;
-    renderStatistics();
+    select.value = previous==='all' || years.includes(previous) ? previous : currentYear;
+    renderStatistics(goals);
   }
 
-  function renderStatistics(){
+  function renderStatistics(goals){
     const selected = $('statsPeriodSelect').value || 'all';
-    const dates = Object.keys(tracker.entries)
-      .filter(date=>selected==='all' || date.startsWith(selected+'-'));
-
-    const recorded = dates.length;
-    const alcohol = dates.filter(date=>tracker.entries[date].a===1).length;
+    const prefix = selected==='all' ? '' : selected+'-';
+    let recorded = 0;
+    let alcohol = 0;
+    for (const date of sortedDates()){
+      if (!date.startsWith(prefix)) continue;
+      recorded++;
+      alcohol += tracker.entries[date].a;
+    }
     const free = recorded-alcohol;
     const rate = recorded ? Math.round(free/recorded*100) : 0;
 
@@ -957,7 +928,7 @@
       const daysInYear = calendarDays(year);
       const maximum = Math.round((daysInYear-alcohol)/daysInYear*100);
       $('statMaxRate').textContent = `${maximum} %`;
-      const goal = loadAnnualGoals()[selected];
+      const goal = goals[selected];
       $('annualGoalTitle').textContent = `Jahresziel ${selected}`;
       $('annualGoalInput').value = goal ?? 0;
       renderAnnualBudget(goal,daysInYear,alcohol);
@@ -984,13 +955,20 @@
     const yearChanged = renderedDate.slice(0,4) !== year;
     if (date !== renderedDate) $('reasonWrap').hidden = true;
     renderedDate = date;
-    renderHeaderAndToday();
-    renderQuickCards();
-    if (page === 'home' || (page === 'settings' && returnPage === 'home')) return;
+    if (page === 'settings'){
+      if (returnPage !== 'home') renderStatsOptions(yearChanged ? year : preferredPeriod);
+      return;
+    }
+    $('headerDate').textContent = headerFormat.format(parseIso(date));
+    if (page === 'home'){
+      renderQuickCards(date);
+      return;
+    }
+    if (page === 'edit') return;
+    renderToday(date);
     renderSeries();
-    renderCalendar();
+    renderCalendar(date);
     renderMonthlyChart(year);
-    renderStatsOptions(yearChanged ? year : preferredPeriod);
   }
 
   function refreshCalendarDate(){
@@ -1008,9 +986,9 @@
     $('feedback').textContent = message;
   }
 
-  function renderQuickCards(){
+  function renderQuickCards(date){
     for (const [key,source] of Object.entries(trackers)){
-      const entry = source.entries[today()];
+      const entry = source.entries[date];
       $(key+'Status').textContent = entry ? (entry.a ? 'Ja' : 'Nein') : 'Offen';
       const buttons = document.querySelectorAll('[data-track="'+key+'"]');
       for (const button of buttons){
@@ -1043,26 +1021,34 @@
     $('confirmArea').hidden = true;
     pendingAction = null;
     feedback('');
-    const alcohol = tracker === trackers.alcohol;
-    $('reasonSettings').hidden = returnPage !== 'home';
-    $('trackerSettings').hidden = returnPage === 'home';
-    $('fallbackLink').hidden = returnPage !== 'home';
-    $('trackerName').textContent = tracker.name;
-    $('trackerToday').setAttribute('aria-label',tracker.name+' heute');
-    $('freeButton').textContent = $('editFree').textContent = $('legendFree').textContent = tracker.free;
-    $('alcoholButton').textContent = $('editYes').textContent = $('legendYes').textContent = tracker.name;
-    $('chartLabel').textContent = tracker.chart;
-    $('statWith').textContent = 'mit '+tracker.name;
-    $('statWithout').textContent = 'Ohne '+tracker.name;
-    $('annualGoalInput').setAttribute('aria-label','Jahresziel: '+tracker.chart+' in Prozent');
-    $('milestoneHint').textContent = '5, 10, 21, 30, 50 und 100 Tage.' + (alcohol ? ' Allgemeine Hinweise, keine individuelle Gesundheitsprognose.' : '');
-    $('resetButton').textContent = tracker.name+'-Einträge und Jahresziele löschen';
     if (settings){
-      $('newReason').value = '';
       $('headerDate').textContent = 'Einstellungen';
-      $('trackerSettings').querySelector('h3').textContent = 'Statistiken · '+tracker.name;
-      $('milestoneEnabled').checked = localStorage.getItem(tracker.prefix+':milestones-enabled') !== 'false';
-      if (returnPage === 'home') renderReasons();
+      const mainSettings = returnPage === 'home';
+      $('reasonSettings').hidden = !mainSettings;
+      $('trackerSettings').hidden = mainSettings;
+      $('fallbackLink').hidden = !mainSettings;
+      if (mainSettings){
+        $('newReason').value = '';
+        renderReasons();
+      }else{
+        const alcohol = tracker === trackers.alcohol;
+        $('trackerSettings').querySelector('h3').textContent = 'Statistiken · '+tracker.name;
+        $('statWith').textContent = 'mit '+tracker.name;
+        $('statWithout').textContent = 'Ohne '+tracker.name;
+        $('annualGoalInput').setAttribute('aria-label','Jahresziel: '+tracker.chart+' in Prozent');
+        $('milestoneHint').textContent = '5, 10, 21, 30, 50 und 100 Tage.' + (alcohol ? ' Allgemeine Hinweise, keine individuelle Gesundheitsprognose.' : '');
+        $('milestoneEnabled').checked = localStorage.getItem(tracker.prefix+':milestones-enabled') !== 'false';
+        $('resetButton').textContent = tracker.name+'-Einträge und Jahresziele löschen';
+      }
+    }else if (editing){
+      $('editFree').textContent = tracker.free;
+      $('editYes').textContent = tracker.name;
+    }else if (!home){
+      $('trackerName').textContent = tracker.name;
+      $('trackerToday').setAttribute('aria-label',tracker.name+' heute');
+      $('freeButton').textContent = $('legendFree').textContent = tracker.free;
+      $('alcoholButton').textContent = $('legendYes').textContent = tracker.name;
+      $('chartLabel').textContent = tracker.chart;
     }
     render(settings ? today().slice(0,4) : undefined);
     window.scrollTo(0,0);
@@ -1071,9 +1057,10 @@
   function editDay(date){
     selectedDate = date;
     showPage('edit');
-    $('editDate').textContent = formatLongDate(date);
-    $('editStatus').textContent = [statusLabel(statusOf(date)),tracker.entries[date]?.r].filter(Boolean).join(' · ');
-    if (tracker === trackers.alcohol && statusOf(date)==='alcohol') showReasons(date);
+    $('editDate').textContent = longFormat.format(parseIso(date));
+    const status = statusOf(date);
+    $('editStatus').textContent = [statusLabel(status),tracker.entries[date]?.r].filter(Boolean).join(' · ');
+    if (tracker === trackers.alcohol && status==='alcohol') showReasons(date);
   }
 
   function loadReasons(){
@@ -1192,7 +1179,7 @@
   }
 
   function exportCsv(){
-    const dates = Object.keys(tracker.entries).sort();
+    const dates = sortedDates();
     if (!dates.length){
       feedback('Keine Daten zum Exportieren');
       return;
@@ -1404,7 +1391,7 @@
       renderStatsOptions();
     }
   });
-  $('statsPeriodSelect').addEventListener('change',renderStatistics);
+  $('statsPeriodSelect').addEventListener('change',()=>renderStatistics(loadAnnualGoals()));
   function saveAnnualGoal(){
     if (renderedDate !== today()){
       refreshCalendarDate();
