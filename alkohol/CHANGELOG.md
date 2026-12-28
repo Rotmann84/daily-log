@@ -1,5 +1,9 @@
 # Versionshistorie
 
+## v3.1.0
+- Gründe lassen sich ausschließlich über das Zahnrad der Startseite verwalten. Der Direktzugang bei „Alkohol – Ja“ entfällt.
+- Stift und Mülleimer ermöglichen das Umbenennen und Löschen einzelner Gründe. Bisherige Einträge behalten ihre ursprüngliche Bezeichnung.
+
 ## v3.0.2
 - Gründe für Alkoholkonsum lassen sich nur über die Einstellungen der Startseite verwalten. Im Alkohol-Tracker bleibt die Auswahl vorhandener Gründe verfügbar.
 
