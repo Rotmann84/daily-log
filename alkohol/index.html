@@ -343,9 +343,9 @@
       min-height:44px;padding:6px 8px;font-size:14px;
     }
     .stats-period-control{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
-    .period-picker{display:flex;gap:6px;align-items:center}
+    .period-picker{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
     .period-picker select{width:auto;min-height:44px;padding:4px 8px}
-    #openNextYear{width:44px;min-height:44px;padding:0;font-size:26px;line-height:1}
+    #openNextYear{min-height:44px;padding:0;font-size:inherit;line-height:1}
     #openNextYear:disabled{opacity:.45;cursor:default}
     .milestone-toggle{display:flex;align-items:center;gap:8px;min-height:44px}
     .milestone-toggle input{width:auto;margin:0;flex:none}
@@ -610,7 +610,7 @@
       <button class="small-button" id="milestoneOk">Weiter</button>
     </section>
     <p id="feedback" role="status"></p>
-    <div class="version">Getränke-Tracker v3.2.0</div>
+    <div class="version">Getränke-Tracker v3.2.1</div>
   </main>
 </div>
 
